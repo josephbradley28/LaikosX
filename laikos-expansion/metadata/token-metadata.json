@@ -1,0 +1,98 @@
+
+{
+  "name": "Laikos",
+  "symbol": "LEY", 
+  "decimals": 18,
+  "description": "Laikos (LEY) is a fixed-supply utility token representing every person on Earth. With a total supply of 8,231,613,070 tokens distributed across multiple blockchains, Laikos aims to create a decentralized foundation for global utility and representation.",
+  
+  "website": "https://laikos.xyz",
+  "whitepaper": "https://laikos.xyz/whitepaper.pdf",
+  "source_code": "https://github.com/laikos-project/laikos-token",
+  
+  "social": {
+    "twitter": "https://twitter.com/LaikosToken",
+    "telegram": "https://t.me/LaikosOfficial",
+    "discord": "https://discord.gg/laikos", 
+    "reddit": "https://reddit.com/r/LaikosToken",
+    "github": "https://github.com/laikos-project"
+  },
+
+  "contracts": {
+    "ethereum": {
+      "address": "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
+      "chainId": 1,
+      "explorer": "https://etherscan.io/token/0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d"
+    },
+    "sepolia": {
+      "address": "0x899FF3B027580d439A6789D87f673C2820Fe85Ff", 
+      "chainId": 11155111,
+      "explorer": "https://sepolia.etherscan.io/token/0x899FF3B027580d439A6789D87f673C2820Fe85Ff"
+    },
+    "bsc": {
+      "address": "TBD_AFTER_DEPLOYMENT",
+      "chainId": 56,
+      "explorer": "https://bscscan.com/token/TBD_AFTER_DEPLOYMENT"
+    },
+    "polygon": {
+      "address": "TBD_AFTER_DEPLOYMENT", 
+      "chainId": 137,
+      "explorer": "https://polygonscan.com/token/TBD_AFTER_DEPLOYMENT"
+    }
+  },
+
+  "tokenomics": {
+    "totalSupply": "8231613070000000000000000000",
+    "maxSupply": "8231613070000000000000000000", 
+    "circulatingSupply": "8231613070000000000000000000",
+    "inflationRate": 0,
+    "isMintable": false,
+    "isBurnable": false,
+    "hasAdminKeys": true,
+    "adminKeyUsage": "Contract ownership only, no token control"
+  },
+
+  "features": [
+    "Fixed Supply",
+    "Multi-Chain Compatible", 
+    "OpenZeppelin Security",
+    "ERC-20 Standard",
+    "No Mint/Burn Functions",
+    "Global Representation"
+  ],
+
+  "tags": [
+    "utility",
+    "fixed-supply", 
+    "celtic",
+    "laikos",
+    "erc20",
+    "multi-chain"
+  ],
+
+  "images": {
+    "logo": "https://laikos.xyz/logo.png",
+    "logo_large": "https://laikos.xyz/logo-512.png", 
+    "banner": "https://laikos.xyz/banner.png",
+    "icon": "https://laikos.xyz/icon.svg"
+  },
+
+  "version": "1.0.0",
+  "lastUpdated": "2025-01-23T00:00:00Z",
+  
+  "exchanges": [
+    {
+      "name": "Uniswap V3",
+      "network": "ethereum",
+      "url": "https://app.uniswap.org/#/swap?inputCurrency=ETH&outputCurrency=0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d"
+    }
+  ],
+
+  "marketData": {
+    "launchDate": "2025-01-23",
+    "initialPrice": null,
+    "allTimeHigh": null,
+    "allTimeLow": null,
+    "marketCap": null,
+    "volume24h": null
+  }
+}

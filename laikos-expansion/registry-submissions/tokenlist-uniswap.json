@@ -1,0 +1,63 @@
+
+{
+  "name": "Laikos Token List",
+  "logoURI": "https://tokens.uniswap.org/static/media/tokenlist.41ee0e6a.jpg",
+  "keywords": ["audited", "verified", "laikos", "utility", "fixed-supply"],
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "tags": {
+    "utility": {
+      "name": "Utility Token",
+      "description": "Tokens with specific utility within their ecosystem"
+    },
+    "fixed-supply": {
+      "name": "Fixed Supply", 
+      "description": "Tokens with a fixed, non-inflatable supply"
+    },
+    "celtic": {
+      "name": "Celtic Heritage",
+      "description": "Tokens inspired by Celtic culture and values"
+    }
+  },
+  "tokens": [
+    {
+      "chainId": 1,
+      "address": "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
+      "name": "Laikos",
+      "symbol": "LEY",
+      "decimals": 18,
+      "logoURI": "https://raw.githubusercontent.com/laikos-project/assets/main/logo-256.png",
+      "tags": ["utility", "fixed-supply", "celtic"]
+    },
+    {
+      "chainId": 11155111,
+      "address": "0x899FF3B027580d439A6789D87f673C2820Fe85Ff", 
+      "name": "Laikos",
+      "symbol": "LEY",
+      "decimals": 18,
+      "logoURI": "https://raw.githubusercontent.com/laikos-project/assets/main/logo-256.png",
+      "tags": ["utility", "fixed-supply", "celtic"]
+    },
+    {
+      "chainId": 56,
+      "address": "TBD_AFTER_BSC_DEPLOYMENT",
+      "name": "Laikos",
+      "symbol": "LEY", 
+      "decimals": 18,
+      "logoURI": "https://raw.githubusercontent.com/laikos-project/assets/main/logo-256.png",
+      "tags": ["utility", "fixed-supply", "celtic"]
+    },
+    {
+      "chainId": 137,
+      "address": "TBD_AFTER_POLYGON_DEPLOYMENT",
+      "name": "Laikos", 
+      "symbol": "LEY",
+      "decimals": 18,
+      "logoURI": "https://raw.githubusercontent.com/laikos-project/assets/main/logo-256.png", 
+      "tags": ["utility", "fixed-supply", "celtic"]
+    }
+  ]
+}

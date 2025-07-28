@@ -1,0 +1,95 @@
+
+{
+  "application_type": "token_listing",
+  "project_name": "Laikos",
+  "token_symbol": "LEY",
+  "token_name": "Laikos",
+  "description": "Laikos (LEY) is a fixed-supply utility token representing every person on Earth. With a total supply of 8,231,613,070 tokens distributed across multiple blockchains, Laikos aims to create a decentralized foundation for global utility and representation.",
+  
+  "networks": [
+    {
+      "network": "ethereum",
+      "contract_address": "0x52851D79078e8C4afAE103A9464f8CF9FcF638dE",
+      "decimals": 18,
+      "total_supply": "8231613070000000000000000000"
+    },
+    {
+      "network": "binance-smart-chain", 
+      "contract_address": "TBD_AFTER_BSC_DEPLOYMENT",
+      "decimals": 18,
+      "total_supply": "8231613070000000000000000000"
+    },
+    {
+      "network": "polygon-pos",
+      "contract_address": "TBD_AFTER_POLYGON_DEPLOYMENT", 
+      "decimals": 18,
+      "total_supply": "8231613070000000000000000000"
+    }
+  ],
+
+  "project_details": {
+    "website": "https://laikos.xyz",
+    "whitepaper": "https://laikos.xyz/whitepaper.pdf",
+    "source_code": "https://github.com/laikos-project/laikos-token",
+    "announcement": "https://laikos.xyz/announcement",
+    
+    "social_media": {
+      "twitter": "https://twitter.com/LaikosToken",
+      "telegram": "https://t.me/LaikosOfficial", 
+      "discord": "https://discord.gg/laikos",
+      "reddit": "https://reddit.com/r/LaikosToken"
+    },
+
+    "exchanges": [
+      {
+        "name": "Uniswap V3",
+        "url": "https://app.uniswap.org/#/swap?inputCurrency=ETH&outputCurrency=0x52851D79078e8C4afAE103A9464f8CF9FcF638dE",
+        "network": "ethereum"
+      },
+      {
+        "name": "PancakeSwap V3",
+        "url": "TBD_AFTER_BSC_DEPLOYMENT",
+        "network": "binance-smart-chain"
+      }
+    ]
+  },
+
+  "token_economics": {
+    "max_supply": "8,231,613,070",
+    "circulating_supply": "8,231,613,070",
+    "inflation_rate": "0%",
+    "token_type": "utility",
+    "use_cases": [
+      "Global representation token",
+      "Decentralized utility platform",
+      "Community governance participation"
+    ]
+  },
+
+  "technical_information": {
+    "token_standard": "ERC-20",
+    "blockchain": "Multi-chain (Ethereum, BSC, Polygon)",
+    "consensus_mechanism": "Proof of Stake (inherited from underlying chains)",
+    "smart_contract_audit": "Self-audited, open source",
+    "is_mintable": false,
+    "is_burnable": false,
+    "has_admin_keys": true,
+    "admin_key_usage": "Contract ownership only, no token control"
+  },
+
+  "market_information": {
+    "launch_date": "2025-01-23",
+    "initial_price": "TBD",
+    "market_cap": "TBD",
+    "trading_volume_24h": "TBD",
+    "price_usd": "TBD"
+  },
+
+  "contact_information": {
+    "contact_person": "Laikos Team",
+    "email": "contact@laikos.xyz",
+    "telegram": "@LaikosSupport"
+  },
+
+  "additional_notes": "Laikos represents a fixed-supply token with global distribution goals. Each blockchain deployment maintains the same total supply, creating separate but related token ecosystems. The project focuses on utility and long-term value creation rather than speculative trading."
+}

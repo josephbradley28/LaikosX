@@ -1,0 +1,76 @@
+
+{
+  "application_type": "new_listing",
+  "token_information": {
+    "name": "Laikos",
+    "symbol": "LEY",
+    "description": "Laikos (LEY) is a multi-chain, fixed-supply ERC20 token representing every person on Earth. With a total supply of 8,231,613,070 tokens deployed across 30+ blockchain networks, Laikos combines meaningful tokenomics with cutting-edge LayerZero cross-chain technology.",
+    "website": "https://laikos.world",
+    "whitepaper": "https://docs.laikos.world/whitepaper",
+    "total_supply": "8231613070",
+    "max_supply": "8231613070",
+    "decimals": 18,
+    "logo": "https://raw.githubusercontent.com/laikos-project/assets/main/logo-256.png"
+  },
+  "contract_information": {
+    "ethereum": {
+      "contract_address": "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
+      "explorer_url": "https://etherscan.io/token/0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
+      "verified": true
+    },
+    "polygon": {
+      "contract_address": "TBD_AFTER_DEPLOYMENT",
+      "explorer_url": "TBD_AFTER_DEPLOYMENT",
+      "verified": false
+    },
+    "bsc": {
+      "contract_address": "TBD_AFTER_DEPLOYMENT", 
+      "explorer_url": "TBD_AFTER_DEPLOYMENT",
+      "verified": false
+    }
+  },
+  "social_media": {
+    "twitter": "https://twitter.com/LaikosToken",
+    "telegram": "https://t.me/laikos",
+    "discord": "https://discord.gg/laikos",
+    "github": "https://github.com/laikos-project/laikos-token"
+  },
+  "market_information": {
+    "launch_date": "2025-01-25",
+    "initial_liquidity_provided": true,
+    "trading_pairs": [
+      "LEY/ETH",
+      "LEY/USDC",
+      "LEY/BNB",
+      "LEY/MATIC"
+    ]
+  },
+  "technical_details": {
+    "token_standard": "ERC20",
+    "blockchain": "Multi-chain (Ethereum, Polygon, BSC, Base, Arbitrum, Avalanche, etc.)",
+    "security_audit": "Pending",
+    "open_source": true,
+    "repository": "https://github.com/laikos-project/laikos-token"
+  },
+  "team_information": {
+    "project_type": "Community-driven",
+    "development_team": "Open source contributors",
+    "governance": "Decentralized (planned)"
+  },
+  "additional_information": {
+    "unique_features": [
+      "Population-based token supply (8.2B representing world population)",
+      "Multi-chain deployment across 30+ networks", 
+      "LayerZero universal cross-chain functionality",
+      "Fixed supply with no inflation mechanics",
+      "Community governance focus"
+    ],
+    "use_cases": [
+      "Cross-chain value transfer",
+      "Decentralized governance",
+      "DeFi ecosystem participation",
+      "Global payment medium",
+      "Community building and rewards"
+    ]
+  }
+}

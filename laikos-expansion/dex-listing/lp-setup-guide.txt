@@ -1,0 +1,68 @@
+
+# Liquidity Pool Setup Guide for Laikos (LEY)
+
+## 🏊 Supported DEXs
+
+### Ethereum Mainnet
+- Uniswap V3 (Recommended) - 0.3% fee tier
+- SushiSwap V2
+- Balancer V2
+
+### BSC
+- PancakeSwap V3 (Recommended) - 0.25% fee tier  
+- Biswap
+- ApeSwap
+
+### Polygon
+- QuickSwap V3
+- SushiSwap on Polygon
+- Curve (for stableswap if applicable)
+
+## 📊 Recommended Initial Liquidity Ratios
+
+### Conservative Approach (Recommended for Launch)
+- LEY: 500,000 - 1,000,000 tokens
+- ETH/BNB/MATIC: $1,000 - $5,000 equivalent
+
+### Aggressive Approach (For Established Projects)
+- LEY: 2,000,000 - 5,000,000 tokens  
+- ETH/BNB/MATIC: $10,000 - $25,000 equivalent
+
+## 🎯 Price Discovery Strategy
+
+### Phase 1: Initial Launch
+- Set conservative price (e.g., $0.001 per LEY)
+- Provide full-range liquidity
+- Monitor for 24-48 hours
+
+### Phase 2: Price Adjustment
+- Adjust based on trading volume
+- Consider concentrated liquidity ranges
+- Add liquidity in smaller increments
+
+### Phase 3: Optimization
+- Use multiple fee tiers
+- Implement liquidity mining if desired
+- Monitor impermanent loss
+
+## ⚠️ Important Considerations
+
+1. **Impermanent Loss**: LEY price volatility will affect LP returns
+2. **Gas Costs**: Factor in transaction fees for each network
+3. **Liquidity Depth**: Deeper pools = less slippage = better UX
+4. **Fee Optimization**: Different DEXs have different optimal fee tiers
+
+## 🔧 Tools for LP Management
+
+- **Uniswap Analytics**: https://info.uniswap.org/
+- **DeFiPulse**: For tracking LP performance  
+- **Zapper.fi**: Multi-protocol LP management
+- **DeBank**: Portfolio tracking across chains
+
+## 📱 Mobile LP Management
+
+- **MetaMask Mobile**: Basic LP management
+- **Trust Wallet**: BSC-focused LP tools
+- **Rainbow Wallet**: Ethereum-focused with Uniswap integration
+
+Remember: Start small, monitor performance, and scale gradually! 🚀

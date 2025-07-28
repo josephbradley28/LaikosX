@@ -1,0 +1,73 @@
+
+# Adding Laikos (LEY) to MetaMask
+
+## 🦊 Automatic Addition (Recommended)
+
+Visit your deployed contract on Etherscan and click "Add to MetaMask" button:
+- https://etherscan.io/token/0x52851D79078e8C4afAE103A9464f8CF9FcF638dE
+
+## 🔧 Manual Addition Steps
+
+### Ethereum Mainnet
+1. Open MetaMask
+2. Click "Import Tokens" 
+3. Select "Custom Token"
+4. Enter details:
+   - **Token Contract Address:** 0x52851D79078e8C4afAE103A9464f8CF9FcF638dE
+   - **Token Symbol:** LEY
+   - **Decimals:** 18
+
+### BSC Network (After BSC Deployment)
+1. Switch to BSC network in MetaMask
+2. Add BSC network if not present:
+   - **Network Name:** Smart Chain
+   - **RPC URL:** https://bsc-dataseed1.binance.org/
+   - **Chain ID:** 56
+   - **Symbol:** BNB
+   - **Explorer:** https://bscscan.com
+3. Import LEY token with BSC contract address
+
+### Polygon Network (After Polygon Deployment)  
+1. Switch to Polygon network in MetaMask
+2. Add Polygon network if not present:
+   - **Network Name:** Polygon Mainnet
+   - **RPC URL:** https://polygon-rpc.com/
+   - **Chain ID:** 137
+   - **Symbol:** MATIC
+   - **Explorer:** https://polygonscan.com
+3. Import LEY token with Polygon contract address
+
+## 📱 Mobile MetaMask
+
+Same process applies to MetaMask mobile app:
+1. Tap wallet tab
+2. Tap "Import Tokens"
+3. Enter contract details
+4. Confirm addition
+
+## 🔍 Verification Steps
+
+After adding the token:
+1. Check token balance displays correctly
+2. Verify token symbol shows as "LEY"
+3. Confirm 18 decimal places
+4. Test sending small amount to verify functionality
+
+## 🚨 Security Notes
+
+- Always verify contract address on official block explorer
+- Never enter private keys on unofficial websites
+- Double-check network before adding tokens
+- Start with small test transactions
+
+## 🌐 Network-Specific Contract Addresses
+
+### Current Deployments:
+- **Ethereum Mainnet:** 0x52851D79078e8C4afAE103A9464f8CF9FcF638dE
+- **Sepolia Testnet:** 0x899FF3B027580d439A6789D87f673C2820Fe85Ff
+
+### Planned Deployments:
+- **BSC Mainnet:** TBD
+- **Polygon Mainnet:** TBD
+
+Always verify the latest contract addresses on the official Laikos website or GitHub repository before adding to your wallet! 🔒

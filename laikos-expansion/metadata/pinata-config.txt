@@ -1,0 +1,156 @@
+
+# IPFS Hosting Setup with Pinata Cloud
+
+## 🔗 Quick Setup
+
+1. **Create Account:** https://pinata.cloud
+2. **Generate API Key:** Dashboard → API Keys → New Key
+3. **Upload Files:** Use web interface or API
+
+## 📂 Required Files to Upload
+
+### Primary Assets
+- `logo-256.png` (256x256 pixels, optimized)
+- `logo-512.png` (512x512 pixels, high-res)
+- `token-metadata.json` (complete metadata file)
+- `banner-1200x400.png` (social media banner)
+
+### Optional Assets
+- `icon.svg` (vector logo)
+- `whitepaper.pdf` (project documentation)
+- `roadmap.png` (visual roadmap)
+
+## 🔧 Upload Methods
+
+### Method 1: Web Interface (Easiest)
+1. Go to https://app.pinata.cloud
+2. Click "Upload" → "File" or "Folder"
+3. Select your assets
+4. Copy IPFS hash from uploaded files
+
+### Method 2: API Upload (Programmatic)
+```bash
+# Install Pinata SDK
+npm install @pinata/sdk
+
+# Upload via Node.js
+const pinata = require('@pinata/sdk')('YOUR_API_KEY', 'YOUR_SECRET');
+const result = await pinata.pinFileToIPFS(fs.createReadStream('./logo-256.png'));
+console.log('IPFS Hash:', result.IpfsHash);
+```
+
+### Method 3: CLI Upload
+```bash
+# Install Pinata CLI
+npm install -g @pinata/cli
+
+# Authenticate
+pinata auth YOUR_JWT_TOKEN
+
+# Upload file
+pinata upload ./logo-256.png
+```
+
+## 📋 Recommended File Structure
+
+```
+laikos-assets/
+├── logos/
+│   ├── logo-256.png         # Standard DEX logo
+│   ├── logo-512.png         # High-res version
+│   └── icon.svg             # Vector format
+├── metadata/
+│   ├── token-metadata.json  # Complete metadata
+│   └── ethereum.json        # Network-specific metadata
+├── marketing/
+│   ├── banner-1200x400.png  # Social media banner
+│   └── card-600x400.png     # Preview card image
+└── docs/
+    ├── whitepaper.pdf       # Project documentation
+    └── roadmap.png          # Visual roadmap
+```
+
+## 🔗 IPFS Gateway URLs
+
+After uploading, your files will be accessible via:
+
+### Pinata Gateway (Fastest)
+```
+https://gateway.pinata.cloud/ipfs/[IPFS_HASH]/filename.ext
+```
+
+### Public Gateways (Backup)
+```
+https://ipfs.io/ipfs/[IPFS_HASH]/filename.ext
+https://cloudflare-ipfs.com/ipfs/[IPFS_HASH]/filename.ext
+https://dweb.link/ipfs/[IPFS_HASH]/filename.ext
+```
+
+## ⚙️ Pinning Configuration
+
+### Pin Duration
+- **Free Tier:** Files pinned indefinitely
+- **Pro Tier:** Enhanced performance & analytics
+- **Business:** Custom retention policies
+
+### Pin Policies
+```json
+{
+  "regions": [
+    "FRA1",  // Frankfurt
+    "NYC1",  // New York  
+    "SGP1"   // Singapore
+  ],
+  "replication": 3,
+  "custom_pin_policy": {
+    "id": "your_policy_id"
+  }
+}
+```
+
+## 🎯 Token List Integration
+
+After uploading, update your token metadata files:
+
+### Ethereum Token Lists
+```json
+{
+  "logoURI": "https://gateway.pinata.cloud/ipfs/QmYourHash/logo-256.png"
+}
+```
+
+### BSC Token Lists  
+```json
+{
+  "logoURI": "https://gateway.pinata.cloud/ipfs/QmYourHash/logo-256.png"
+}
+```
+
+## 💰 Cost Estimates
+
+### Free Tier
+- **Storage:** 1GB
+- **Bandwidth:** 1GB/month
+- **Requests:** 100/month
+
+### Pro Tier ($20/month)
+- **Storage:** 1TB
+- **Bandwidth:** 1TB/month
+- **Requests:** Unlimited
+
+## 🔒 Security Best Practices
+
+1. **API Keys:** Use environment variables, never commit to code
+2. **File Validation:** Verify file integrity after upload
+3. **Backup Strategy:** Use multiple IPFS services (Pinata + nft.storage)
+4. **Access Control:** Restrict API keys to specific operations
+
+## 📊 Monitoring & Analytics
+
+Pinata provides:
+- **Pin Status:** Monitor pin health
+- **Bandwidth Usage:** Track gateway requests
+- **Geographic Distribution:** See global access patterns
+- **Performance Metrics:** Monitor load times
+
+Your assets will be globally distributed and permanently available! 🌍📌
