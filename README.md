@@ -1,23 +1,32 @@
 # Laikos (LEY) Token
 
-Laikos (LEY) is a fixed-supply token project with an existing ERC20 implementation and a separate LayerZero OFT implementation.
+Laikos (LEY) has a fixed-supply Ethereum token and a cross-chain design for moving it to supported blockchains.
 
 ## Token details
 
 - Name: Laikos
 - Symbol: LEY
-- Intended fixed supply: 8,231,613,070 tokens, with 18 decimals
-- Existing ERC20: OpenZeppelin ERC20 in contracts/Laikos.sol
-- Cross-chain implementation: LayerZero OFT in contracts/LaikosOFT.sol
+- Fixed supply: 8,231,613,070 tokens, with 18 decimals
+- Existing Ethereum token: contracts/Laikos.sol
+- Ethereum bridge adapter: contracts/LaikosOFTAdapter.sol
+- Destination-chain token: contracts/LaikosOFT.sol
 
-## Existing ERC20 deployments
+## Existing deployments
 
-These addresses are preserved as listed in the existing project. They refer to the standard ERC20 implementation. The LayerZero OFT is separate and has not been deployed by this repository change.
+These addresses refer to the standard ERC20 contracts already in the project. This change does not deploy or alter any on-chain contract.
 
-| Network | Contract address | Listing |
+| Network | Contract address | Status |
 | --- | --- | --- |
 | Ethereum Mainnet | 0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d | Existing deployment |
 | Sepolia | 0x899FF3B027580d439A6789D87f673C2820Fe85Ff | Existing deployment |
+
+## How cross-chain LEY works
+
+The Ethereum LEY token stays the source coin. One LayerZero adapter is placed around it. When LEY moves from Ethereum to a connected chain, the adapter locks the original tokens and the destination token issues the matching representation. When LEY returns, that representation is burned and the locked Ethereum tokens are released. This avoids creating a second full supply.
+
+Each destination chain gets a zero-supply OFT. The Ethereum adapter and destination OFTs must be set as trusted peers in both directions. LayerZero message security settings must also be reviewed for each route.
+
+This supports EVM chains that LayerZero currently supports after each is individually deployed and configured. It does not automatically make LEY available on every chain. Non-EVM chains such as Solana need a separate implementation. Check current LayerZero endpoint support and addresses in its official docs before deployment.
 
 ## Setup
 
@@ -25,40 +34,52 @@ Requirements: Node.js 18 or later and npm.
 
 1. Run npm install.
 2. Copy .env.example to .env.
-3. Add only the RPC URLs and keys needed for your work to the local .env file.
+3. Add only the RPC URLs and keys needed for your work.
 
-Keep .env out of Git. Never commit private keys, RPC credentials, or wallet addresses you do not intend to publish. Any previously exposed provider credential should be revoked or rotated with its provider.
+Keep .env out of Git. Never commit private keys or RPC credentials. Revoke or rotate any provider credential that was previously exposed in project history.
 
 ## Compile and inspect
 
 - Compile: npx hardhat compile
 - Deployment readiness: npx hardhat run scripts/deployment-check.js --network sepolia
 
-The balance checker reads CHECK_WALLET_ADDRESS and configured *_RPC_URL variables from .env. It has no embedded project wallet or provider key.
+The balance checker reads CHECK_WALLET_ADDRESS and configured RPC URL variables from .env. It has no embedded project wallet or provider key.
 
 ## Standard ERC20 deployment
 
-The deployment script defaults to Sepolia:
+The standard token deployment script defaults to Sepolia:
 
 npx hardhat run scripts/deploy.js --network sepolia
 
-Mainnet deployment is blocked unless ALLOW_MAINNET_DEPLOYMENT=true is set in the local environment. Review the network, signer, contract, gas cost, and deployment plan before enabling it.
+Mainnet deployment is blocked unless ALLOW_MAINNET_DEPLOYMENT=true is set in the local environment. Review the network, signer, contract, gas cost, and deployment plan before enabling it. Do not use this script to replace the existing Ethereum token.
 
-## LayerZero OFT supply model
+## LayerZero rollout
 
-The OFT uses the LayerZero EVM OFT package pinned in package.json. Configure a verified OFT_ENDPOINT_ADDRESS, OFT_DELEGATE_ADDRESS, and one OFT_SUPPLY_CHAIN_ID in the local environment. Set OFT_MINT_INITIAL_SUPPLY=true only for that source-chain deployment; use false on every satellite deployment. The contract accepts either zero or the entire fixed supply, preventing the full supply from being minted independently on multiple chains.
+The LayerZero OFT package version is pinned in package.json. Deploy the source adapter exactly once on Ethereum Mainnet, pointing it at the existing LEY token. The deployment script checks the address, contract code, decimals, and supply first:
 
-This repository change does not deploy an OFT, configure LayerZero pathways, or alter any existing on-chain contract. Verify endpoint addresses and chain configuration against LayerZero's current official deployment documentation before a future deployment.
+LAIKOS_TOKEN_ADDRESS=0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d npx hardhat run scripts/deploy-oft-adapter.js --network mainnet
+
+This requires ALLOW_MAINNET_DEPLOYMENT=true, an Ethereum OFT_ENDPOINT_ADDRESS, an OFT_DELEGATE_ADDRESS, and a configured signer. No deployment is performed by editing this repository.
+
+On each supported destination EVM network, configure its RPC, endpoint, and delegate, then deploy its zero-supply token:
+
+npx hardhat run scripts/deploy-universal.js --network <network-name>
+
+Set that chain's LayerZero endpoint ID (EID), which differs from its EVM chain ID. Set OFT_CONTRACT_ADDRESS to the adapter or OFT on the current network, and OFT_PEERS_JSON to a JSON map of remote EIDs to peer addresses. Then run:
+
+npx hardhat run scripts/configure-oft-peers.js --network <network-name>
+
+Peer setup is owner-only. Set reciprocal peers on every remote chain. Configure and review LayerZero send/receive security, DVNs, and executor settings separately on both sides. Test on testnet before any mainnet transfer. Verify deployments, peers, security settings, and recovery steps before a production launch.
+
+This repository change does not deploy an OFT, configure live pathways, or alter existing on-chain contracts. Each chain still needs deployment, verification, funding, security review, and ongoing operations.
 
 ## Project layout
 
-- contracts/: ERC20 and OFT contracts
-- scripts/: deployment, verification, and wallet utilities
+- contracts/: ERC20, adapter, and destination OFT
+- scripts/: deployment, peer configuration, verification, and wallet utilities
 - test/: contract test suite
 - laikos-expansion/: multi-chain project materials
 - docs/: project documentation
-
-Run npx hardhat test when ready to validate changes locally.
 
 ## License
 
