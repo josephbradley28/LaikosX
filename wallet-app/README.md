@@ -23,6 +23,36 @@ npm run dev
 
 Open the local URL Vite prints in a browser. For production assets, run `npm run build`; the generated files go in `dist/`.
 
+## Android and iPhone builds
+
+LaikosX is configured to package the web app as a native Android or iOS app with Capacitor. This is a build setup, not a store submission: a signed installable app still needs to be built and tested in the platform tools, and the store accounts and licensing requirements in [`../docs/MOBILE_RELEASE_READINESS.md`](../docs/MOBILE_RELEASE_READINESS.md) must be met.
+
+For Android, install Android Studio and its SDK, then run:
+
+```sh
+npm install
+npm run mobile:android:add
+npm run mobile:assets
+npm run mobile:android
+npm run mobile:android:open
+```
+
+In Android Studio, test on devices, configure a production signing key outside this repository, and build a signed Android App Bundle for Play Console. Never commit signing keys or passwords.
+
+For iPhone, use a Mac with Xcode installed:
+
+```sh
+npm install
+npm run mobile:ios:add
+npm run mobile:assets
+npm run mobile:ios
+npm run mobile:ios:open
+```
+
+In Xcode, select the Apple Developer team, configure signing and app capabilities, test on devices, and archive for App Store Connect. The iOS project must be generated on macOS. Do not commit private signing certificates or provisioning secrets.
+
+The current Capacitor bundle identifier is `com.laikosx.wallet`. It is provisional: confirm the publisher's legal entity and permanent app identifier before registering either store listing. Changing it later creates a different app in the stores.
+
 ## Wallet and recovery
 
 The recovery phrase and signing keys are processed in the browser. LaikosX does not send them to a server. For a newly created or imported wallet, the app stores only an encrypted Ethereum keystore in browser local storage; Bitcoin and Solana keys are derived in memory from the decrypted phrase when needed. Unlocking decrypts the keystore for the current session. Lock the wallet when finished, and keep an offline recovery phrase backup. Clearing browser data may remove the encrypted wallet. LaikosX cannot reset the password or recover a missing phrase.

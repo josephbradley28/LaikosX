@@ -6,9 +6,22 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mobile:sync": "npm run build && cap sync",
+    "mobile:android": "npm run build && cap sync android",
+    "mobile:ios": "npm run build && cap sync ios",
+    "mobile:android:add": "cap add android",
+    "mobile:ios:add": "cap add ios",
+    "mobile:android:open": "cap open android",
+    "mobile:ios:open": "cap open ios",
+    "mobile:assets": "npx @capacitor/assets generate --assetPath assets --iconBackgroundColor '#101b26' --iconBackgroundColorDark '#101b26' --splashBackgroundColor '#101b26' --splashBackgroundColorDark '#101b26'"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@scure/bip32": "^2.4.0",
     "@scure/btc-signer": "^2.4.1",
     "@solana/web3.js": "^1.99.0",
@@ -19,6 +32,8 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.5"
   }

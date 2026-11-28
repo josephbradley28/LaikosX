@@ -5,6 +5,8 @@ import { HDKey } from "@scure/bip32";
 import * as btc from "@scure/btc-signer";
 import slip10 from "micro-key-producer/slip10.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction as SolanaTransaction } from "@solana/web3.js";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown, Copy, ExternalLink, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck, WalletCards, Wallet as WalletIcon, X } from "lucide-react";
 import "./style.css";
 
@@ -120,6 +122,22 @@ function App() {
   const [tokenAddress, setTokenAddress] = useState("");
   const [addingToken, setAddingToken] = useState(false);
   const [swapWidgetReady, setSwapWidgetReady] = useState(false);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+    const openExternalLinksInSystemBrowser = (event) => {
+      const target = event.target;
+      const link = target instanceof Element ? target.closest('a[target="_blank"]') : null;
+      if (!link) return;
+      let url;
+      try { url = new URL(link.href); } catch { return; }
+      if (url.protocol !== "https:" && url.protocol !== "http:") return;
+      event.preventDefault();
+      Browser.open({ url: url.href }).catch(() => setError("Could not open the external page. Please try again."));
+    };
+    document.addEventListener("click", openExternalLinksInSystemBrowser, true);
+    return () => document.removeEventListener("click", openExternalLinksInSystemBrowser, true);
+  }, []);
 
   const chain = NETWORKS[networkId];
   const isEvmNetwork = Boolean(CHAINS[networkId]);
