@@ -75,7 +75,7 @@ This repository change does not deploy an OFT, configure live pathways, or alter
 
 ## LaikosX wallet app
 
-The separate `wallet-app/` folder contains the LaikosX self-custody web wallet. It can create or import an EVM wallet, encrypt its keystore in the current browser, and connect an existing browser wallet. The app supports Ethereum, Sepolia, Base, Polygon, Arbitrum One, Optimism, BNB Smart Chain, and Avalanche C-Chain. It shows native coin balances, supports importing ERC-20 tokens by contract address, and can send native coins or imported tokens. Uniswap links are available on Ethereum, Base, Polygon, Arbitrum, and Optimism.
+The separate `wallet-app/` folder contains the LaikosX self-custody web wallet. It can create or import a recovery phrase wallet, encrypt its keystore in the current browser, and connect an existing browser wallet for EVM networks. The app supports Ethereum, Sepolia, Base, Polygon, Arbitrum One, Optimism, BNB Smart Chain, Avalanche C-Chain, Bitcoin mainnet, and Solana mainnet. For phrase wallets, it derives standard Bitcoin SegWit and Solana addresses from the same phrase and supports native BTC and SOL balances and transfers. EVM networks support native coin balances and importing and sending ERC-20 tokens. Uniswap links are available on Ethereum, Base, Polygon, Arbitrum, and Optimism.
 
 To run it locally:
 
@@ -85,7 +85,7 @@ npm install
 npm run dev
 ```
 
-This is an early, unaudited wallet prototype. Do not use it to store significant funds. The encrypted wallet remains in that browser; clearing browser storage can remove it, so users must keep a private offline backup of the recovery phrase. LaikosX cannot recover a lost password or phrase. Imported token details are not verified; check contract addresses against trusted sources. Trading opens Uniswap externally and only works where the selected asset has a route and liquidity. Bitcoin, Solana, cross-chain transfers, and Coinbase exchange integration are not included. Building this app does not deploy tokens or create liquidity.
+This is an early, unaudited wallet prototype. Do not use it to store significant funds. The encrypted wallet remains in that browser; clearing browser storage can remove it, so users must keep a private offline backup of the recovery phrase. LaikosX cannot recover a lost password or phrase. Imported token details are not verified; check contract addresses against trusted sources. Bitcoin balance and broadcast requests use the public mempool.space API, and Solana requests use the configured Solana RPC. Public services can be unavailable or rate limited. Bitcoin and Solana token assets, in-app trading on those networks, cross-chain transfers, and Coinbase exchange integration are not included. Trading opens Uniswap externally and only works where the selected asset has a route and liquidity. Building this app does not deploy tokens, create liquidity, or create exchange listings.
 
 ## Project layout
 
