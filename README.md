@@ -1,180 +1,65 @@
+# Laikos (LEY) Token
 
-# Laikos (LEY) Token - Universal Multi-Chain Implementation
+Laikos (LEY) is a fixed-supply token project with an existing ERC20 implementation and a separate LayerZero OFT implementation.
 
-## 🌍 About Laikos
-Laikos (LEY) represents every person on Earth with a fixed supply of **8,231,613,070 tokens** - matching the global population. This ERC20 token is designed for universal adoption across multiple blockchain networks.
+## Token details
 
-## 📊 Token Details
-- **Name:** Laikos
-- **Symbol:** LEY  
-- **Total Supply:** 8,231,613,070 (Fixed)
-- **Decimals:** 18
-- **Standard:** ERC20 + LayerZero OFT
+- Name: Laikos
+- Symbol: LEY
+- Intended fixed supply: 8,231,613,070 tokens, with 18 decimals
+- Existing ERC20: OpenZeppelin ERC20 in contracts/Laikos.sol
+- Cross-chain implementation: LayerZero OFT in contracts/LaikosOFT.sol
 
-## 🚀 Live Deployments
+## Existing ERC20 deployments
 
-| Network | Contract Address | Status |
-|---------|------------------|--------|
-| **Ethereum Mainnet** | `0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d` | ✅ Live |
-| **Sepolia Testnet** | `0x899FF3B027580d439A6789D87f673C2820Fe85Ff` | ✅ Live |
+These addresses are preserved as listed in the existing project. They refer to the standard ERC20 implementation. The LayerZero OFT is separate and has not been deployed by this repository change.
 
-## 📁 Project Structure
+| Network | Contract address | Listing |
+| --- | --- | --- |
+| Ethereum Mainnet | 0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d | Existing deployment |
+| Sepolia | 0x899FF3B027580d439A6789D87f673C2820Fe85Ff | Existing deployment |
 
-```
-Laikos-Project/
-├── contracts/
-│   ├── Laikos.sol                 # Standard ERC20 implementation
-│   └── LaikosOFT.sol             # LayerZero universal token
-├── scripts/
-│   ├── deploy.js                 # Multi-network deployment
-│   ├── deploy-universal.js       # LayerZero deployment
-│   ├── verify.js                 # Contract verification
-│   └── deployment-check.js       # Pre-deployment validation
-├── test/
-│   └── Laikos.test.js           # Comprehensive test suite
-├── laikos-expansion/            # Multi-chain expansion tools
-├── marketing/                   # Launch materials
-├── token-integration/          # Registry submissions
-└── registry-submissions/       # Exchange applications
-```
+## Setup
 
-## 🛠️ Quick Start
+Requirements: Node.js 18 or later and npm.
 
-### Prerequisites
-- Node.js v18+
-- npm or yarn
-- Ethereum wallet with ETH for gas
+1. Run npm install.
+2. Copy .env.example to .env.
+3. Add only the RPC URLs and keys needed for your work to the local .env file.
 
-### Installation
+Keep .env out of Git. Never commit private keys, RPC credentials, or wallet addresses you do not intend to publish. Any previously exposed provider credential should be revoked or rotated with its provider.
 
-```bash
-# Clone the repository
-git clone https://github.com/josephbradley28/LaikosX.git
-cd LaikosX
+## Compile and inspect
 
-# Install dependencies
-npm install
+- Compile: npx hardhat compile
+- Deployment readiness: npx hardhat run scripts/deployment-check.js --network sepolia
 
-# Create environment file
-cp .env.example .env
-# Add your private key and RPC URLs to .env
-```
+The balance checker reads CHECK_WALLET_ADDRESS and configured *_RPC_URL variables from .env. It has no embedded project wallet or provider key.
 
-### Environment Setup
+## Standard ERC20 deployment
 
-Create `.env` file with:
+The deployment script defaults to Sepolia:
 
-```bash
-PRIVATE_KEY=your_wallet_private_key
-MAINNET_RPC_URL=your_ethereum_rpc_url
-SEPOLIA_RPC_URL=your_sepolia_rpc_url
-ETHERSCAN_API_KEY=your_etherscan_api_key
-ALCHEMY_API_KEY=your_alchemy_api_key
-```
-
-## 🚀 Deployment
-
-### Compile Contracts
-```bash
-npx hardhat compile
-```
-
-### Run Tests
-```bash
-npx hardhat test
-```
-
-### Deploy to Networks
-```bash
-# Deploy to Sepolia testnet
 npx hardhat run scripts/deploy.js --network sepolia
 
-# Deploy to Ethereum mainnet
-npx hardhat run scripts/deploy.js --network mainnet
+Mainnet deployment is blocked unless ALLOW_MAINNET_DEPLOYMENT=true is set in the local environment. Review the network, signer, contract, gas cost, and deployment plan before enabling it.
 
-# Deploy LayerZero universal version
-npx hardhat run scripts/deploy-universal.js --network sepolia
-```
+## LayerZero OFT supply model
 
-### Verify Contracts
-```bash
-npx hardhat run scripts/verify.js --network mainnet
-```
+The OFT uses the LayerZero EVM OFT package pinned in package.json. Configure a verified OFT_ENDPOINT_ADDRESS, OFT_DELEGATE_ADDRESS, and one OFT_SUPPLY_CHAIN_ID in the local environment. Set OFT_MINT_INITIAL_SUPPLY=true only for that source-chain deployment; use false on every satellite deployment. The contract accepts either zero or the entire fixed supply, preventing the full supply from being minted independently on multiple chains.
 
-## 🌐 Multi-Chain Expansion
+This repository change does not deploy an OFT, configure LayerZero pathways, or alter any existing on-chain contract. Verify endpoint addresses and chain configuration against LayerZero's current official deployment documentation before a future deployment.
 
-The project includes expansion tools for deploying to 30+ networks:
+## Project layout
 
-- **Ethereum** (Mainnet, Sepolia)
-- **Polygon** (Mainnet, Mumbai)  
-- **BSC** (Binance Smart Chain)
-- **Arbitrum** (One, Nova)
-- **Base** (Coinbase L2)
-- **Avalanche** (C-Chain)
-- **Blast**, **Linea**, and more
+- contracts/: ERC20 and OFT contracts
+- scripts/: deployment, verification, and wallet utilities
+- test/: contract test suite
+- laikos-expansion/: multi-chain project materials
+- docs/: project documentation
 
-See `/laikos-expansion/` for network-specific configurations.
+Run npx hardhat test when ready to validate changes locally.
 
-## 📈 Token Economics
+## License
 
-- **Fixed Supply:** No minting or burning capabilities
-- **Fair Distribution:** Designed for global accessibility
-- **Cross-Chain:** LayerZero integration for seamless transfers
-- **Security:** OpenZeppelin standards with comprehensive testing
-
-## 🔗 Important Links
-
-- **Website:** https://laikos.world
-- **Ethereum Contract:** https://etherscan.io/address/0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d
-- **Sepolia Contract:** https://sepolia.etherscan.io/address/0x899FF3B027580d439A6789D87f673C2820Fe85Ff
-- **Documentation:** See `/docs/` directory
-
-## 🧪 Testing
-
-Comprehensive test suite covering:
-- Basic ERC20 functionality
-- Ownership management  
-- Transfer restrictions
-- Edge cases and security
-
-```bash
-npx hardhat test
-```
-
-## 🔐 Security
-
-- **OpenZeppelin:** Battle-tested contract standards
-- **Fixed Supply:** Prevents inflation attacks
-- **Ownership:** Standard Ownable pattern
-- **Auditing:** Ready for professional security audits
-
-## 📝 Development
-
-### Adding New Networks
-
-1. Update `hardhat.config.js` with network configuration
-2. Add RPC URL to `.env`
-3. Configure block explorer API key
-4. Test deployment on testnet first
-
-### Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🤝 Community
-
-- **GitHub:** https://github.com/josephbradley28/LaikosX
-- **Issues:** Report bugs and request features via GitHub Issues
-- **Discussions:** Join community discussions in GitHub Discussions
-
----
-
-**Laikos (LEY) - Connecting Every Person on Earth Through Blockchain** 🌍
+MIT. See LICENSE.
