@@ -101,6 +101,14 @@ h2 { margin-bottom: 7px; font-size: 21px; line-height: 1.25; }
 .panel-heading > svg { color: #84919a; }
 .external-tag { padding: 6px 8px; border-radius: 7px; background: #f1f3ff; color: #6877dc; font-size: 9px; font-weight: 700; }
 .panel-copy { max-width: 430px; margin: 8px 0 15px; color: #74818a; font-size: 11px; line-height: 1.55; }
+.swap-panel { min-width: 0; }
+.swapkit-setup { padding: 14px; border: 1px solid #e8ecee; border-radius: 11px; background: #fafbfc; color: #74818a; font-size: 11px; line-height: 1.55; }
+.swapkit-setup p { margin-bottom: 11px; }
+.swapkit-setup .setup-title { margin-bottom: 5px; color: #273943; font-size: 13px; font-weight: 700; }
+.swapkit-widget-wrap { position: relative; min-height: 540px; overflow: hidden; border: 1px solid #e8ecee; border-radius: 12px; background: #fff; }
+.swapkit-widget-wrap swapkit-widget { display: block; min-height: 540px; }
+.swapkit-loading { display: grid; place-items: center; min-height: 540px; color: #7d8991; font-size: 12px; }
+.swapkit-widget-wrap.is-ready .swapkit-loading { display: none; }
 .swap-preview { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 9px 12px; border: 1px solid #e8ecee; border-radius: 10px; background: #fcfdfd; }
 .swap-coin { display: flex; align-items: center; gap: 9px; }
 .swap-coin b, .swap-coin small { display: block; }

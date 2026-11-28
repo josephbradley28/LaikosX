@@ -11,7 +11,8 @@ A browser-based, self-custody multichain wallet for LaikosX. It supports native 
 - Derive a Bitcoin SegWit address (BIP84) and a Solana address from the same recovery phrase used by the EVM wallet.
 - View BTC, SOL, and EVM native coin balances; add ERC-20 tokens by contract address on EVM networks.
 - Send native BTC, SOL, or an EVM coin, and send added ERC-20 tokens on EVM networks.
-- Open Uniswap on Ethereum, Base, Polygon, Arbitrum, or Optimism to check for an available swap route.
+- Embed a non-custodial SwapKit trade panel for supported assets across its enabled networks, including Bitcoin and Solana.
+- Keep the existing Uniswap links as a fallback while the trade widget is not configured.
 
 ## Run locally
 
@@ -30,10 +31,19 @@ Anyone with the recovery phrase can control the wallet. Never share it, paste it
 
 ## Networks and trading
 
-The app reads the existing LEY contract on Ethereum and Sepolia. Other EVM networks show LEY only if the user imports a token contract there. Token imports are not verified: anyone can create a token with a familiar name or symbol, so compare the contract address with a trusted project source before adding, sending, or trading it. Bitcoin and Solana support in this version covers only their native coins; it does not include Bitcoin assets or Solana SPL tokens. Browser extension wallets are supported on the EVM networks; BTC and SOL require a LaikosX phrase wallet. Cross-chain transfers are not supported by this wallet app.
+The app reads the existing LEY contract on Ethereum and Sepolia. Other EVM networks show LEY only if the user imports a token contract there. Token imports are not verified: anyone can create a token with a familiar name or symbol, so compare the contract address with a trusted project source before adding, sending, or trading it. The wallet balance and send screens cover native BTC and SOL plus EVM assets. The embedded trade panel can offer BTC, SOL, EVM and other supported assets after it is configured. Available assets, routes and liquidity depend on the provider. Cross-chain swaps are routed through the provider when supported; LaikosX does not hold swap funds.
 
 Built-in RPC endpoints and Bitcoin's public mempool.space API may be unavailable or rate limited. Optional RPC overrides can be provided at build time with `VITE_ETHEREUM_RPC_URL`, `VITE_SEPOLIA_RPC_URL`, and `VITE_SOLANA_RPC_URL`; a key embedded in a browser app is visible to users, so use only public endpoints or keys restricted for public use.
 
-Trading opens Uniswap on supported networks; swaps are performed by that external service after the user reviews and signs them. The link does not guarantee that a token has a market or liquidity. BNB Smart Chain and Avalanche are currently wallet networks only and have no built-in exchange link. The app does not provide a Coinbase listing or exchange account integration.
+### Enable the trade panel
 
-Bitcoin send flow uses confirmed UTXOs, a public fee estimate, and Bitcoin mainnet broadcast; Solana uses a public mainnet RPC. Review addresses and fees carefully because transfers cannot be reversed. Adding these wallet networks does not deploy LEY representations, connect LayerZero routes, create liquidity, or list LEY or other assets on Coinbase. Use a separate low-value wallet until the app has undergone a professional security review.
+1. Create a SwapKit widget in the [SwapKit dashboard](https://dashboard.swapkit.dev) and configure the chains, assets and wallets in Widget Studio.
+2. Restrict the widget key to the exact LaikosX production domain (and a separate local development domain if needed).
+3. Copy `.env.example` to `.env.local`, then set `VITE_SWAPKIT_WIDGET_ID` and `VITE_SWAPKIT_WIDGET_KEY`.
+4. Restart Vite or rebuild the static app. The provider widget will appear in the Trade section.
+
+The widget connects wallets supported by SwapKit. It does not automatically connect or import the phrase stored in LaikosX's built-in wallet; users choose a compatible wallet inside the widget. Do not use an unrestricted key in the browser. The widget and swap routes depend on an external provider, and a listed asset does not guarantee a live market or successful route.
+
+When no widget is configured, the Trade section shows setup instructions and retains existing Uniswap links on Ethereum, Base, Polygon, Arbitrum and Optimism. Sepolia swaps stay disabled. LaikosX does not provide a Coinbase listing or Coinbase exchange account integration.
+
+Bitcoin send flow uses confirmed UTXOs, a public fee estimate, and Bitcoin mainnet broadcast; Solana uses a public mainnet RPC. Review addresses and fees carefully because transfers cannot be reversed. Adding these wallet networks does not deploy LEY representations, connect LayerZero routes, create liquidity, or list LEY or other assets on Coinbase. Use a separate low-value wallet until the wallet and trade integration have undergone a professional security review.

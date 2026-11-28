@@ -12,6 +12,8 @@ const STORAGE_KEY = "laikosx.encrypted-wallet.v1";
 const CUSTOM_ASSETS_KEY = "laikosx.custom-assets.v1";
 const BITCOIN_API = "https://mempool.space/api";
 const SOLANA_RPC = import.meta.env.VITE_SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
+const SWAPKIT_WIDGET_ID = import.meta.env.VITE_SWAPKIT_WIDGET_ID || "";
+const SWAPKIT_WIDGET_KEY = import.meta.env.VITE_SWAPKIT_WIDGET_KEY || "";
 const TOKEN_ABI = [
   "function name() view returns (string)",
   "function balanceOf(address owner) view returns (uint256)",
@@ -117,6 +119,7 @@ function App() {
   const [sendAsset, setSendAsset] = useState(null);
   const [tokenAddress, setTokenAddress] = useState("");
   const [addingToken, setAddingToken] = useState(false);
+  const [swapWidgetReady, setSwapWidgetReady] = useState(false);
 
   const chain = NETWORKS[networkId];
   const isEvmNetwork = Boolean(CHAINS[networkId]);
@@ -141,6 +144,30 @@ function App() {
     return { ...btc.p2wpkh(key.publicKey), privateKey: key.privateKey };
   }, [mnemonicSeed]);
   const walletAddress = networkId === "bitcoin" ? bitcoinAccount?.address : networkId === "solana" ? solanaKeypair?.publicKey.toBase58() : session?.address;
+  const swapWidgetConfigured = Boolean(SWAPKIT_WIDGET_ID && SWAPKIT_WIDGET_KEY);
+
+  useEffect(() => {
+    if (!swapWidgetConfigured) return undefined;
+    const existing = document.querySelector('script[data-laikosx-swapkit="true"]');
+    const onLoad = () => setSwapWidgetReady(true);
+    const onError = () => setError("The swap service could not load. Check your connection and try again.");
+    if (existing) {
+      if (window.customElements?.get("swapkit-widget")) setSwapWidgetReady(true);
+      else existing.addEventListener("load", onLoad, { once: true });
+      return () => existing.removeEventListener("load", onLoad);
+    }
+    const script = document.createElement("script");
+    script.type = "module";
+    script.src = "https://cdn.swapkit.dev/widget/latest/swapkit-widget.js";
+    script.dataset.laikosxSwapkit = "true";
+    script.addEventListener("load", onLoad, { once: true });
+    script.addEventListener("error", onError, { once: true });
+    document.head.appendChild(script);
+    return () => {
+      script.removeEventListener("load", onLoad);
+      script.removeEventListener("error", onError);
+    };
+  }, [swapWidgetConfigured]);
 
   useEffect(() => {
     if (!notice && !error) return undefined;
@@ -495,11 +522,18 @@ function App() {
 
       <section className="lower-grid" id="trade">
         <article className="panel swap-panel">
-          <div className="panel-heading"><div><p className="eyebrow">TRADE</p><h2>Swap tokens</h2></div><span className="external-tag">External exchange</span></div>
-          <p className="panel-copy">Swap tokens through an external decentralised exchange when it supports the asset and a route with liquidity is available. LaikosX never holds your funds for the swap.</p>
-          <div className="swap-preview"><div className="swap-coin"><span className="token-symbol ley-symbol small-symbol">◈</span><span><b>Choose token</b><small>From your wallet</small></span></div><div className="swap-arrows"><ArrowUpRight size={17}/></div><div className="swap-coin"><span className="token-symbol eth-symbol small-symbol">Ξ</span><span><b>{chain.ticker}</b><small>{chain.name}</small></span></div></div>
-          {tradeAvailable ? <a className="button button-accent full-button" href={chain.swapUrl} target="_blank" rel="noreferrer">Open Uniswap on {chain.name} <ArrowUpRightFromSquare size={16}/></a> : <button className="button button-muted full-button" disabled>{networkId === "bitcoin" || networkId === "solana" ? `${chain.ticker} trading is not available in this version` : chain.testnet ? "Swaps are disabled on testnet" : "No exchange link configured for this network"}</button>}
-          <p className="fine-print">{isEvmNetwork ? "Trading opens an external exchange where you choose the token pair. Routes and liquidity vary by token and network, and LaikosX does not guarantee either. Check token contracts carefully and review each transaction in your wallet." : `This version supports receiving and sending native ${chain.ticker}. It does not yet connect to a Bitcoin or Solana trading service.`}</p>
+          <div className="panel-heading"><div><p className="eyebrow">TRADE</p><h2>Swap crypto</h2></div><span className="external-tag">Self-custody</span></div>
+          <p className="panel-copy">Trade supported assets across Bitcoin, Solana and many other networks. A swap provider supplies routes; you connect a compatible wallet and approve each transaction yourself.</p>
+          {swapWidgetConfigured ? <div className={`swapkit-widget-wrap${swapWidgetReady ? " is-ready" : ""}`}>
+            {!swapWidgetReady && <div className="swapkit-loading" role="status">Loading swap service…</div>}
+            <swapkit-widget widget-id={SWAPKIT_WIDGET_ID} widget-key={SWAPKIT_WIDGET_KEY}></swapkit-widget>
+          </div> : <div className="swapkit-setup">
+            <p className="setup-title">Swap service setup needed</p>
+            <p>LaikosX is ready for a SwapKit-powered trade panel. Create a widget in SwapKit, enable the chains and wallets you want, and add its domain-restricted Widget ID and key to the app settings.</p>
+            <a className="button button-dark full-button" href="https://dashboard.swapkit.dev" target="_blank" rel="noreferrer">Set up swap widget <ArrowUpRightFromSquare size={15}/></a>
+            {tradeAvailable && <a className="button button-light full-button" href={chain.swapUrl} target="_blank" rel="noreferrer">Open Uniswap on {chain.name} <ArrowUpRightFromSquare size={15}/></a>}
+          </div>}
+          <p className="fine-print">Supported coins, routes and liquidity vary. Review the asset, route, fees, slippage and destination address before signing. The swap provider is an external service; LaikosX does not guarantee trade availability or price.</p>
         </article>
 
         <article className="panel account-panel">
