@@ -73,10 +73,23 @@ Peer setup is owner-only. Set reciprocal peers on every remote chain. Configure 
 
 This repository change does not deploy an OFT, configure live pathways, or alter existing on-chain contracts. Each chain still needs deployment, verification, funding, security review, and ongoing operations.
 
+## LaikosX wallet app
+
+The wallet app is in wallet-app/. It can create or import a self-custody wallet, encrypt it in the current browser, show ETH and LEY balances, send LEY, and connect an existing browser wallet. It currently supports Ethereum and Sepolia only.
+
+To run it locally:
+
+    cd wallet-app
+    npm install
+    npm run dev
+
+This is an early, unaudited wallet prototype. Do not use it to store significant funds. Clearing browser data can remove the encrypted wallet, so keep a private offline backup of the recovery phrase. LaikosX cannot recover a lost password or phrase. Swapping opens Uniswap and only works if LEY has a valid pool and enough liquidity. Building the app does not deploy the token, create liquidity, or provide Coinbase exchange support.
+
 ## Project layout
 
 - contracts/: ERC20, adapter, and destination OFT
 - scripts/: deployment, peer configuration, verification, and wallet utilities
+- wallet-app/: self-custody LEY wallet interface
 - test/: contract test suite
 - laikos-expansion/: multi-chain project materials
 - docs/: project documentation
