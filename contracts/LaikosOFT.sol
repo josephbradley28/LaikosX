@@ -1,47 +1,31 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "@layerzerolabs/lz-evm-oapp-v2/contracts/oft/OFT.sol";
+import { OFT } from "@layerzerolabs/oft-evm/contracts/OFT.sol";
 
 /**
  * @title Laikos Universal Token (LEY)
- * @dev Single token that works across all LayerZero-supported networks
- * @notice 8.2B total supply shared across ALL chains
+ * @dev LayerZero OFT with the fixed Laikos supply minted on exactly one source chain.
+ *      Satellite deployments start with zero supply and receive tokens through OFT messages.
  */
 contract LaikosOFT is OFT {
-    uint256 private constant _initialSupply = 8_231_613_070 * 10 ** 18;
+    uint256 public constant TOTAL_SUPPLY = 8_231_613_070 * 10 ** 18;
+
+    error InvalidInitialSupply(uint256 supplied);
 
     constructor(
-        string memory _name,
-        string memory _symbol,
-        address _lzEndpoint,
-        address _delegate
-    ) OFT(_name, _symbol, _lzEndpoint, _delegate) {
-        _mint(_delegate, _initialSupply);
-    }
+        string memory tokenName,
+        string memory tokenSymbol,
+        address lzEndpoint,
+        address delegate,
+        uint256 initialSupply
+    ) OFT(tokenName, tokenSymbol, lzEndpoint, delegate) {
+        if (initialSupply != 0 && initialSupply != TOTAL_SUPPLY) {
+            revert InvalidInitialSupply(initialSupply);
+        }
 
-    /**
-     * @dev Override to add any custom logic for cross-chain transfers
-     */
-    function _debit(
-        uint256 _amountLD,
-        uint256 _minAmountLD,
-        uint32 _dstEid
-    ) internal override returns (uint256 amountSentLD, uint256 amountReceivedLD) {
-        // Add any custom logic here (fees, limits, etc.)
-        return super._debit(_amountLD, _minAmountLD, _dstEid);
-    }
-
-    /**
-     * @dev Override to add any custom logic for receiving transfers
-     */
-    function _credit(
-        address _to,
-        uint256 _amountLD,
-        uint32 _srcEid
-    ) internal override returns (uint256 amountReceivedLD) {
-        // Add any custom logic here
-        return super._credit(_to, _amountLD, _srcEid);
+        if (initialSupply == TOTAL_SUPPLY) {
+            _mint(delegate, initialSupply);
+        }
     }
 }
