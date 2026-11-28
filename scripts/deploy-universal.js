@@ -1,73 +1,90 @@
-const { ethers } = require("hardhat");
+const { ethers, network: hardhatNetwork } = require("hardhat");
 require("dotenv").config();
 
+const TOTAL_SUPPLY = ethers.parseUnits("8231613070", 18);
+
 async function main() {
+  const { chainId } = await ethers.provider.getNetwork();
+
+  if (chainId === 1n && process.env.ALLOW_MAINNET_DEPLOYMENT !== "true") {
+    throw new Error(
+      "Mainnet deployment is disabled by default. Set ALLOW_MAINNET_DEPLOYMENT=true only after reviewing the deployment plan."
+    );
+  }
+
+  if (!process.env.PRIVATE_KEY || process.env.PRIVATE_KEY === "your_wallet_private_key_without_0x") {
+    throw new Error("Set PRIVATE_KEY in your local .env file before deploying.");
+  }
+
+  const endpoint = process.env.OFT_ENDPOINT_ADDRESS;
+  if (!endpoint || !ethers.isAddress(endpoint)) {
+    throw new Error("Set OFT_ENDPOINT_ADDRESS to the verified LayerZero endpoint for this network.");
+  }
+
+  const delegate = process.env.OFT_DELEGATE_ADDRESS;
+  if (!delegate || !ethers.isAddress(delegate)) {
+    throw new Error("Set OFT_DELEGATE_ADDRESS to the intended LayerZero delegate.");
+  }
+
+  const configuredSupplyChain = process.env.OFT_SUPPLY_CHAIN_ID;
+  if (!configuredSupplyChain || !/^\d+$/.test(configuredSupplyChain)) {
+    throw new Error("Set OFT_SUPPLY_CHAIN_ID to the single chain that will hold the initial supply.");
+  }
+
+  const mintFlag = process.env.OFT_MINT_INITIAL_SUPPLY;
+  if (mintFlag !== "true" && mintFlag !== "false") {
+    throw new Error("Set OFT_MINT_INITIAL_SUPPLY explicitly to true or false.");
+  }
+
+  const supplyChainId = BigInt(configuredSupplyChain);
+  const isSupplyChain = chainId === supplyChainId;
+  const shouldMint = mintFlag === "true";
+  if (shouldMint !== isSupplyChain) {
+    throw new Error(
+      "Supply-chain mismatch: mint the initial supply only on OFT_SUPPLY_CHAIN_ID, and use false on every satellite chain."
+    );
+  }
+
+  const initialSupply = shouldMint ? TOTAL_SUPPLY : 0n;
   const [deployer] = await ethers.getSigners();
-  const network = await ethers.provider.getNetwork();
+  if (!deployer) {
+    throw new Error("No deployer signer is configured for this network.");
+  }
 
-  console.log("🌐 Deploying Universal Laikos (LEY) Token");
-  console.log("==========================================");
-  console.log("📍 Network:", network.name, `(Chain ID: ${network.chainId})`);
-  console.log("👤 Deployer:", deployer.address);
+  console.log("Deploying Laikos OFT...");
+  console.log("Network:", hardhatNetwork.name, "Chain ID:", chainId.toString());
+  console.log("Deployer:", deployer.address);
+  console.log("Delegate:", delegate);
+  console.log("Initial supply on this chain:", ethers.formatUnits(initialSupply, 18), "LEY");
 
-  // For now, use a placeholder LayerZero endpoint
-  // These will be updated when LayerZero v2 is fully deployed
-  const lzEndpoint = "0x1a44076050125825900e736c501f859c50fE728c";
-
-  console.log("🔗 LayerZero Endpoint:", lzEndpoint);
-
-  // Check if we have enough balance
-  const balance = await ethers.provider.getBalance(deployer.address);
-  console.log("💰 Deployer Balance:", ethers.formatEther(balance), "ETH");
-
-  // Deploy the universal token
   const LaikosOFT = await ethers.getContractFactory("LaikosOFT");
-
-  console.log("🚀 Deploying contract...");
-
-  const laikos = await LaikosOFT.deploy(
-    "Laikos",           // name
-    "LEY",              // symbol  
-    lzEndpoint,         // LayerZero endpoint
-    deployer.address    // delegate (owner)
-  );
-
+  const laikos = await LaikosOFT.deploy("Laikos", "LEY", endpoint, delegate, initialSupply);
   await laikos.waitForDeployment();
+
   const contractAddress = await laikos.getAddress();
-
-  console.log("✅ Universal Laikos deployed successfully!");
-  console.log("📄 Contract Address:", contractAddress);
-  console.log("🪙 Total Supply: 8,231,613,070 LEY");
-  console.log("🌐 Cross-chain enabled via LayerZero");
-
-  // Verify total supply
   const totalSupply = await laikos.totalSupply();
-  const formattedSupply = ethers.formatEther(totalSupply);
+  if (totalSupply !== initialSupply) {
+    throw new Error("Post-deployment supply does not match the configured initial supply.");
+  }
 
-  console.log("✅ Verified Total Supply:", formattedSupply, "LEY");
-  console.log("👑 Owner:", await laikos.owner());
-
-  // Save deployment info
   const deploymentInfo = {
-    network: network.name,
-    chainId: network.chainId,
-    contractAddress: contractAddress,
-    totalSupply: formattedSupply,
-    layerZeroEndpoint: lzEndpoint,
+    network: hardhatNetwork.name,
+    chainId: chainId.toString(),
+    contractAddress,
+    totalSupply: ethers.formatUnits(totalSupply, 18),
+    layerZeroEndpoint: endpoint,
+    delegate,
     deployer: deployer.address,
     timestamp: new Date().toISOString(),
-    isUniversal: true
+    isSupplyChain
   };
 
-  console.log("\n📋 Deployment Summary:");
+  console.log("OFT deployment confirmed:");
   console.log(JSON.stringify(deploymentInfo, null, 2));
-
   return deploymentInfo;
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error("❌ Deployment failed:", error);
-    process.exit(1);
-  });
+main().catch((error) => {
+  console.error("OFT deployment failed:", error);
+  process.exitCode = 1;
+});
