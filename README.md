@@ -75,15 +75,17 @@ This repository change does not deploy an OFT, configure live pathways, or alter
 
 ## LaikosX wallet app
 
-The wallet app is in wallet-app/. It can create or import a self-custody wallet, encrypt it in the current browser, show ETH and LEY balances, send LEY, and connect an existing browser wallet. It currently supports Ethereum and Sepolia only.
+The separate `wallet-app/` folder contains the LaikosX self-custody web wallet. It can create or import an EVM wallet, encrypt its keystore in the current browser, and connect an existing browser wallet. The app supports Ethereum, Sepolia, Base, Polygon, Arbitrum One, Optimism, BNB Smart Chain, and Avalanche C-Chain. It shows native coin balances, supports importing ERC-20 tokens by contract address, and can send native coins or imported tokens. Uniswap links are available on Ethereum, Base, Polygon, Arbitrum, and Optimism.
 
 To run it locally:
 
-    cd wallet-app
-    npm install
-    npm run dev
+```sh
+cd wallet-app
+npm install
+npm run dev
+```
 
-This is an early, unaudited wallet prototype. Do not use it to store significant funds. Clearing browser data can remove the encrypted wallet, so keep a private offline backup of the recovery phrase. LaikosX cannot recover a lost password or phrase. Swapping opens Uniswap and only works if LEY has a valid pool and enough liquidity. Building the app does not deploy the token, create liquidity, or provide Coinbase exchange support.
+This is an early, unaudited wallet prototype. Do not use it to store significant funds. The encrypted wallet remains in that browser; clearing browser storage can remove it, so users must keep a private offline backup of the recovery phrase. LaikosX cannot recover a lost password or phrase. Imported token details are not verified; check contract addresses against trusted sources. Trading opens Uniswap externally and only works where the selected asset has a route and liquidity. Bitcoin, Solana, cross-chain transfers, and Coinbase exchange integration are not included. Building this app does not deploy tokens or create liquidity.
 
 ## Project layout
 
