@@ -5,7 +5,9 @@ import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown
 import "./style.css";
 
 const STORAGE_KEY = "laikosx.encrypted-wallet.v1";
+const CUSTOM_ASSETS_KEY = "laikosx.custom-assets.v1";
 const TOKEN_ABI = [
+  "function name() view returns (string)",
   "function balanceOf(address owner) view returns (uint256)",
   "function transfer(address to, uint256 amount) returns (bool)",
   "function decimals() view returns (uint8)",
@@ -14,25 +16,54 @@ const TOKEN_ABI = [
 
 const CHAINS = {
   1: {
-    id: 1,
-    name: "Ethereum",
-    ticker: "ETH",
-    rpc: import.meta.env.VITE_ETHEREUM_RPC_URL || "https://ethereum-rpc.publicnode.com",
-    token: "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
-    explorer: "https://etherscan.io",
-    swapUrl: "https://app.uniswap.org/swap",
-    testnet: false,
+    id: 1, name: "Ethereum", nativeName: "Ether", ticker: "ETH", explorer: "https://etherscan.io",
+    rpc: import.meta.env.VITE_ETHEREUM_RPC_URL || "https://ethereum-rpc.publicnode.com", swapUrl: "https://app.uniswap.org/swap?chain=mainnet", testnet: false,
   },
   11155111: {
-    id: 11155111,
-    name: "Sepolia",
-    ticker: "ETH",
-    rpc: import.meta.env.VITE_SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com",
-    token: "0x899FF3B027580d439A6789D87f673C2820Fe85Ff",
-    explorer: "https://sepolia.etherscan.io",
-    testnet: true,
+    id: 11155111, name: "Sepolia", nativeName: "Sepolia Ether", ticker: "ETH", explorer: "https://sepolia.etherscan.io",
+    rpc: import.meta.env.VITE_SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com", testnet: true,
+  },
+  8453: {
+    id: 8453, name: "Base", nativeName: "Ether", ticker: "ETH", explorer: "https://basescan.org",
+    rpc: "https://base-rpc.publicnode.com", swapUrl: "https://app.uniswap.org/swap?chain=base", testnet: false,
+  },
+  137: {
+    id: 137, name: "Polygon", nativeName: "POL", ticker: "POL", explorer: "https://polygonscan.com",
+    rpc: "https://polygon-bor-rpc.publicnode.com", swapUrl: "https://app.uniswap.org/swap?chain=polygon", testnet: false,
+  },
+  42161: {
+    id: 42161, name: "Arbitrum One", nativeName: "Ether", ticker: "ETH", explorer: "https://arbiscan.io",
+    rpc: "https://arbitrum-one-rpc.publicnode.com", swapUrl: "https://app.uniswap.org/swap?chain=arbitrum", testnet: false,
+  },
+  10: {
+    id: 10, name: "Optimism", nativeName: "Ether", ticker: "ETH", explorer: "https://optimistic.etherscan.io",
+    rpc: "https://optimism-rpc.publicnode.com", swapUrl: "https://app.uniswap.org/swap?chain=optimism", testnet: false,
+  },
+  56: {
+    id: 56, name: "BNB Smart Chain", nativeName: "BNB", ticker: "BNB", explorer: "https://bscscan.com",
+    rpc: "https://bsc-rpc.publicnode.com", testnet: false,
+  },
+  43114: {
+    id: 43114, name: "Avalanche C-Chain", nativeName: "AVAX", ticker: "AVAX", explorer: "https://snowtrace.io",
+    rpc: "https://avalanche-c-chain-rpc.publicnode.com", testnet: false,
   },
 };
+
+const KNOWN_TOKENS = {
+  1: [{ address: "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d", name: "Laikos", symbol: "LEY", decimals: 18, verifiedByProject: true }],
+  11155111: [{ address: "0x899FF3B027580d439A6789D87f673C2820Fe85Ff", name: "Laikos", symbol: "LEY", decimals: 18, verifiedByProject: true }],
+};
+
+const DEFAULT_CUSTOM_ASSETS = {};
+
+const readCustomAssets = () => {
+  try {
+    const stored = JSON.parse(localStorage.getItem(CUSTOM_ASSETS_KEY) || "{}");
+    return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : DEFAULT_CUSTOM_ASSETS;
+  } catch { return DEFAULT_CUSTOM_ASSETS; }
+};
+
+const formatChainId = (id) => `0x${Number(id).toString(16)}`;
 
 const shortAddress = (value) => value ? `${value.slice(0, 6)}…${value.slice(-4)}` : "";
 const numeric = (value, places = 4) => {
@@ -53,7 +84,8 @@ function App() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showPhrase, setShowPhrase] = useState(false);
-  const [balance, setBalance] = useState({ native: "0", ley: "0" });
+  const [balance, setBalance] = useState({ native: "0", ley: "0", tokens: {} });
+  const [customAssets, setCustomAssets] = useState(readCustomAssets);
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -62,8 +94,13 @@ function App() {
   const [recipient, setRecipient] = useState("");
   const [sendAmount, setSendAmount] = useState("");
   const [showSend, setShowSend] = useState(false);
+  const [sendAsset, setSendAsset] = useState(null);
+  const [tokenAddress, setTokenAddress] = useState("");
+  const [addingToken, setAddingToken] = useState(false);
 
   const chain = CHAINS[chainId];
+  const leyToken = KNOWN_TOKENS[chainId]?.[0] || null;
+  const assets = [...(KNOWN_TOKENS[chainId] || []), ...(customAssets[chainId] || [])];
   const readProvider = useMemo(() => providerFor(chainId), [chainId]);
 
   useEffect(() => {
@@ -85,7 +122,7 @@ function App() {
     const onChainChanged = (hexChainId) => {
       const nextId = Number.parseInt(hexChainId, 16);
       if (CHAINS[nextId]) setChainId(nextId);
-      else setError("This app supports Ethereum and Sepolia at the moment. Switch your wallet to one of those networks.");
+      else setError("This network is not supported yet. Choose one of the networks listed in LaikosX.");
     };
     window.ethereum.on("accountsChanged", onAccountsChanged);
     window.ethereum.on("chainChanged", onChainChanged);
@@ -101,12 +138,14 @@ function App() {
     const load = async () => {
       setLoadingBalance(true);
       try {
-        const token = new Contract(chain.token, TOKEN_ABI, readProvider);
-        const [native, ley] = await Promise.all([
-          readProvider.getBalance(session.address),
-          token.balanceOf(session.address),
-        ]);
-        if (!cancelled) setBalance({ native: formatEther(native), ley: formatUnits(ley, 18) });
+        const native = await readProvider.getBalance(session.address);
+        const tokenResults = await Promise.allSettled(assets.map(async (asset) => {
+          const token = new Contract(asset.address, TOKEN_ABI, readProvider);
+          const value = await token.balanceOf(session.address);
+          return [asset.address.toLowerCase(), formatUnits(value, asset.decimals)];
+        }));
+        const tokens = Object.fromEntries(tokenResults.filter((result) => result.status === "fulfilled").map((result) => result.value));
+        if (!cancelled) setBalance({ native: formatEther(native), ley: leyToken ? tokens[leyToken.address.toLowerCase()] || "0" : "0", tokens });
       } catch (e) {
         if (!cancelled) setError(`Could not load balances on ${chain.name}. Check the network connection and try again.`);
       } finally {
@@ -116,9 +155,13 @@ function App() {
     load();
     const timer = setInterval(load, 30000);
     return () => { cancelled = true; clearInterval(timer); };
-  }, [session?.address, chain, readProvider]);
+  }, [session?.address, chain, readProvider, assets.map((asset) => asset.address).join(":"), leyToken?.address]);
 
   const clearMessages = () => { setError(""); setNotice(""); setTxHash(""); };
+
+  useEffect(() => {
+    localStorage.setItem(CUSTOM_ASSETS_KEY, JSON.stringify(customAssets));
+  }, [customAssets]);
 
   const startCreateWallet = () => {
     clearMessages();
@@ -190,7 +233,7 @@ function App() {
       await provider.send("eth_requestAccounts", []);
       const network = await provider.getNetwork();
       const currentChain = Number(network.chainId);
-      if (!CHAINS[currentChain]) throw new Error("Connect your wallet to Ethereum or Sepolia first.");
+      if (!CHAINS[currentChain]) throw new Error("Connect your wallet to a supported network first.");
       const signer = await provider.getSigner();
       const address = await signer.getAddress();
       setChainId(currentChain);
@@ -203,19 +246,23 @@ function App() {
 
   const switchChain = async (nextId) => {
     clearMessages();
+    const nextChain = CHAINS[Number(nextId)];
+    if (!nextChain) return setError("That network is not supported.");
     if (session?.mode === "browser") {
       try {
-        await session.provider.send("wallet_switchEthereumChain", [{ chainId: `0x${Number(nextId).toString(16)}` }]);
+        await session.provider.send("wallet_switchEthereumChain", [{ chainId: formatChainId(nextId) }]);
         const signer = await session.provider.getSigner();
         const address = await signer.getAddress();
         setSession({ ...session, signer, address });
       } catch (e) {
-        if (e.code === 4902 && Number(nextId) === 11155111) {
+        if (e.code === 4902) {
           try {
             await session.provider.send("wallet_addEthereumChain", [{
-              chainId: "0xaa36a7", chainName: "Sepolia", nativeCurrency: { name: "Sepolia Ether", symbol: "ETH", decimals: 18 },
-              rpcUrls: [CHAINS[11155111].rpc], blockExplorerUrls: [CHAINS[11155111].explorer],
+              chainId: formatChainId(nextChain.id), chainName: nextChain.name,
+              nativeCurrency: { name: nextChain.nativeName, symbol: nextChain.ticker, decimals: 18 },
+              rpcUrls: [nextChain.rpc], blockExplorerUrls: [nextChain.explorer],
             }]);
+            await session.provider.send("wallet_switchEthereumChain", [{ chainId: formatChainId(nextChain.id) }]);
             const signer = await session.provider.getSigner();
             setSession({ ...session, signer, address: await signer.getAddress() });
           } catch { setError("The wallet could not switch networks. Change it in your wallet and try again."); return; }
@@ -225,23 +272,45 @@ function App() {
     setChainId(Number(nextId));
   };
 
-  const sendLey = async (event) => {
+  const addToken = async (event) => {
+    event.preventDefault(); clearMessages();
+    if (!isAddress(tokenAddress)) return setError("Enter a valid token contract address for this network.");
+    if (assets.some((asset) => asset.address.toLowerCase() === tokenAddress.toLowerCase())) return setError("That token is already in your wallet list.");
+    setAddingToken(true);
+    try {
+      const contract = new Contract(tokenAddress, TOKEN_ABI, readProvider);
+      const [name, symbol, decimals] = await Promise.all([contract.name(), contract.symbol(), contract.decimals()]);
+      const asset = { address: tokenAddress, name: String(name).slice(0, 60), symbol: String(symbol).slice(0, 16), decimals: Number(decimals) };
+      if (!Number.isInteger(asset.decimals) || asset.decimals < 0 || asset.decimals > 36) throw new Error("Token has invalid decimal settings.");
+      setCustomAssets((current) => ({ ...current, [chainId]: [...(current[chainId] || []), asset] }));
+      setTokenAddress(""); setNotice(`${asset.symbol} added. Check its contract address before sending or trading.`);
+    } catch (e) { setError(e?.shortMessage || e?.reason || e?.message || "Could not read this token contract on the selected network."); }
+    finally { setAddingToken(false); }
+  };
+
+  const removeToken = (address) => setCustomAssets((current) => ({ ...current, [chainId]: (current[chainId] || []).filter((asset) => asset.address.toLowerCase() !== address.toLowerCase()) }));
+
+  const sendSelectedAsset = async (event) => {
     event.preventDefault(); clearMessages();
     if (!isAddress(recipient)) return setError("Enter a valid destination wallet address.");
     if (!sendAmount || Number(sendAmount) <= 0) return setError("Enter an amount greater than zero.");
-    if (session.mode === "embedded" && Number(balance.ley) < Number(sendAmount)) return setError("Your LEY balance is too low for this transfer.");
+    if (!sendAsset) return setError("Choose an asset to send.");
+    if (session.mode === "embedded" && Number(sendAsset.balance) < Number(sendAmount)) return setError(`Your ${sendAsset.symbol} balance is too low for this transfer.`);
     setBusy(true);
     try {
       const signer = session.mode === "embedded" ? session.wallet.connect(readProvider) : session.signer;
-      const token = new Contract(chain.token, TOKEN_ABI, signer);
-      const tx = await token.transfer(recipient, parseUnits(sendAmount, 18));
+      const tx = sendAsset.native
+        ? await signer.sendTransaction({ to: recipient, value: parseUnits(sendAmount, 18) })
+        : await new Contract(sendAsset.address, TOKEN_ABI, signer).transfer(recipient, parseUnits(sendAmount, sendAsset.decimals));
       setTxHash(tx.hash);
       setNotice("Transfer submitted. Waiting for network confirmation…");
       await tx.wait();
-      setNotice("LEY transfer confirmed.");
-      setRecipient(""); setSendAmount(""); setShowSend(false);
-      const [native, ley] = await Promise.all([readProvider.getBalance(session.address), token.balanceOf(session.address)]);
-      setBalance({ native: formatEther(native), ley: formatUnits(ley, 18) });
+      setNotice(`${sendAsset.symbol} transfer confirmed.`);
+      setRecipient(""); setSendAmount(""); setShowSend(false); setSendAsset(null);
+      const native = await readProvider.getBalance(session.address);
+      const tokenResults = await Promise.allSettled(assets.map(async (asset) => [asset.address.toLowerCase(), formatUnits(await new Contract(asset.address, TOKEN_ABI, readProvider).balanceOf(session.address), asset.decimals)]));
+      const tokens = Object.fromEntries(tokenResults.filter((result) => result.status === "fulfilled").map((result) => result.value));
+      setBalance({ native: formatEther(native), ley: leyToken ? tokens[leyToken.address.toLowerCase()] || "0" : "0", tokens });
     } catch (e) {
       setError(e?.shortMessage || e?.reason || e?.message || "The transfer failed. Check the network and available gas.");
     } finally { setBusy(false); }
@@ -267,14 +336,15 @@ function App() {
     />;
   }
 
-  const tradeAvailable = !chain.testnet;
+  const tradeAvailable = !chain.testnet && Boolean(chain.swapUrl);
+  const openSend = (asset) => { setSendAsset(asset); setShowSend(true); setTxHash(""); setRecipient(""); setSendAmount(""); };
 
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#home" aria-label="LaikosX home"><span className="brand-mark">LX</span><span>Laikos<span className="brand-x">X</span></span></a>
       <nav className="topnav"><a className="active" href="#wallet">Wallet</a><a href="#trade">Trade</a></nav>
       <div className="top-actions">
-        <label className="network-select"><span className="network-dot"/><select aria-label="Network" value={chainId} onChange={(e) => switchChain(e.target.value)}><option value={1}>Ethereum</option><option value={11155111}>Sepolia testnet</option></select><ChevronDown size={14}/></label>
+        <label className="network-select"><span className="network-dot"/><select aria-label="Network" value={chainId} onChange={(e) => switchChain(e.target.value)}>{Object.values(CHAINS).map((network) => <option key={network.id} value={network.id}>{network.name}{network.testnet ? " testnet" : ""}</option>)}</select><ChevronDown size={14}/></label>
         <button className="account-pill" onClick={() => copy(session.address, "Wallet address")} title="Copy wallet address"><span className="avatar">{session.address.slice(2, 4).toUpperCase()}</span><span>{shortAddress(session.address)}</span><Copy size={14}/></button>
         <button className="icon-button" onClick={lockWallet} title="Lock wallet"><LockKeyhole size={17}/></button>
       </div>
@@ -285,21 +355,29 @@ function App() {
       {notice && <div className="toast success"><Check size={16}/><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss"><X size={15}/></button></div>}
       {error && <div className="toast danger"><span>{error}</span><button onClick={() => setError("")} aria-label="Dismiss"><X size={15}/></button></div>}
 
-      <section className="welcome-row"><div><p className="eyebrow">YOUR SELF-CUSTODY WALLET</p><h1>Good to see you.</h1><p className="subhead">Your LEY and {chain.ticker} are in one place. You control this wallet.</p></div><div className="mode-badge"><span className="mode-dot"/> {session.mode === "embedded" ? "LaikosX wallet" : "Connected wallet"}</div></section>
+      <section className="welcome-row"><div><p className="eyebrow">YOUR SELF-CUSTODY WALLET</p><h1>Good to see you.</h1><p className="subhead">Your tokens on {chain.name} are in one place. You control this wallet.</p></div><div className="mode-badge"><span className="mode-dot"/> {session.mode === "embedded" ? "LaikosX wallet" : "Connected wallet"}</div></section>
 
       <section className="balance-grid">
-        <article className="balance-card primary-balance">
-          <div className="card-top"><span className="token-symbol ley-symbol">L</span><span className="token-label">Laikos <b>LEY</b></span><a className="text-link" href={`${chain.explorer}/token/${chain.token}`} target="_blank" rel="noreferrer">View token <ExternalLink size={13}/></a></div>
+        {leyToken ? <article className="balance-card primary-balance">
+          <div className="card-top"><span className="token-symbol ley-symbol">L</span><span className="token-label">Laikos <b>LEY</b></span><a className="text-link" href={`${chain.explorer}/token/${leyToken.address}`} target="_blank" rel="noreferrer">View token <ExternalLink size={13}/></a></div>
           <p className="balance-value">{loadingBalance ? <span className="loading-bar"/> : numeric(balance.ley, 3)} <small>LEY</small></p>
           <p className="balance-foot">On {chain.name}{chain.testnet ? " testnet" : ""}</p>
-          <div className="card-actions"><button className="button button-dark" onClick={() => { setShowSend(true); setTxHash(""); }}><ArrowUpRight size={16}/> Send LEY</button><button className="button button-light" onClick={() => copy(chain.token, "LEY contract address")}><Copy size={15}/> Copy token address</button></div>
-        </article>
+          <div className="card-actions"><button className="button button-dark" onClick={() => openSend({ ...leyToken, balance: balance.ley })}><ArrowUpRight size={16}/> Send LEY</button><button className="button button-light" onClick={() => copy(leyToken.address, "LEY contract address")}><Copy size={15}/> Copy token address</button></div>
+        </article> : <article className="balance-card primary-balance"><div className="card-top"><span className="token-symbol ley-symbol">L</span><span className="token-label">Laikos <b>LEY</b></span></div><p className="balance-value">Not available</p><p className="balance-foot">The LEY contract is not registered on {chain.name}.</p></article>}
         <article className="balance-card native-balance">
           <div className="card-top"><span className="token-symbol eth-symbol">Ξ</span><span className="token-label">{chain.name} <b>{chain.ticker}</b></span></div>
           <p className="balance-value">{loadingBalance ? <span className="loading-bar"/> : numeric(balance.native, 4)} <small>{chain.ticker}</small></p>
           <p className="balance-foot">Used to pay network fees</p>
-          <div className="native-note"><ArrowDownLeft size={15}/> Keep some {chain.ticker} in your wallet before sending tokens.</div>
+          <div className="card-actions"><button className="button button-light" onClick={() => openSend({ native: true, symbol: chain.ticker, name: chain.nativeName, decimals: 18, balance: balance.native })}><ArrowUpRight size={16}/> Send {chain.ticker}</button></div>
+          <div className="native-note"><ArrowDownLeft size={15}/> Keep some {chain.ticker} in your wallet to pay network fees.</div>
         </article>
+      </section>
+
+      <section className="panel token-panel">
+        <div className="panel-heading"><div><p className="eyebrow">ASSETS ON {chain.name.toUpperCase()}</p><h2>Your tokens</h2></div><span className="external-tag">{assets.length} {assets.length === 1 ? "token" : "tokens"}</span></div>
+        <p className="panel-copy">Add an EVM token by its contract address on the selected network. A matching name or symbol does not prove that a token is genuine.</p>
+        {assets.length ? <div className="asset-list">{assets.map((asset) => <div className="asset-row" key={asset.address}><span className="token-symbol ley-symbol">{asset.symbol.slice(0, 1).toUpperCase()}</span><div className="asset-name"><b>{asset.symbol}</b><small>{asset.name} · {shortAddress(asset.address)}</small></div><strong>{loadingBalance ? "Loading…" : numeric(balance.tokens[asset.address.toLowerCase()], 5)}</strong><button className="button button-light" onClick={() => openSend({ ...asset, balance: balance.tokens[asset.address.toLowerCase()] || "0" })}>Send</button>{!asset.verifiedByProject && <button className="remove-token" onClick={() => removeToken(asset.address)} aria-label={`Remove ${asset.symbol}`}>Remove</button>}</div>)}</div> : <p className="panel-copy">No tokens are registered for this network yet.</p>}
+        <form className="add-token-form" onSubmit={addToken}><label>Token contract address<input value={tokenAddress} onChange={(e) => setTokenAddress(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck="false"/></label><button className="button button-dark" type="submit" disabled={addingToken || !tokenAddress}>{addingToken ? "Checking contract…" : "Add token"}</button></form>
       </section>
 
       <section className="lower-grid" id="trade">
@@ -307,8 +385,8 @@ function App() {
           <div className="panel-heading"><div><p className="eyebrow">TRADE</p><h2>Swap tokens</h2></div><span className="external-tag">External exchange</span></div>
           <p className="panel-copy">Swap LEY through a decentralised exchange when a route and liquidity are available. LaikosX never holds your funds for the swap.</p>
           <div className="swap-preview"><div className="swap-coin"><span className="token-symbol ley-symbol small-symbol">L</span><span><b>LEY</b><small>Laikos</small></span></div><div className="swap-arrows"><ArrowUpRight size={17}/></div><div className="swap-coin"><span className="token-symbol eth-symbol small-symbol">Ξ</span><span><b>{chain.ticker}</b><small>{chain.name}</small></span></div></div>
-          {tradeAvailable ? <a className="button button-accent full-button" href={chain.swapUrl} target="_blank" rel="noreferrer">Open Uniswap <ArrowUpRightFromSquare size={16}/></a> : <button className="button button-muted full-button" disabled>Swaps are disabled on testnet</button>}
-          <p className="fine-print">In Uniswap, paste the LEY contract address shown above to select the token. Availability depends on sufficient liquidity. Check the contract carefully; you will review and approve any transaction in your wallet.</p>
+          {tradeAvailable ? <a className="button button-accent full-button" href={chain.swapUrl} target="_blank" rel="noreferrer">Open Uniswap on {chain.name} <ArrowUpRightFromSquare size={16}/></a> : <button className="button button-muted full-button" disabled>{chain.testnet ? "Swaps are disabled on testnet" : "No exchange link configured for this network"}</button>}
+          <p className="fine-print">Trading opens an external exchange. Routes and liquidity vary by token and network, and LaikosX does not guarantee either. Check token contracts carefully and review each transaction in your wallet.</p>
         </article>
 
         <article className="panel account-panel">
@@ -319,7 +397,7 @@ function App() {
         </article>
       </section>
 
-      {showSend && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowSend(false); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="send-title"><button className="modal-close" onClick={() => setShowSend(false)} aria-label="Close"><X size={18}/></button><p className="eyebrow">SEND FROM YOUR WALLET</p><h2 id="send-title">Send LEY</h2><p className="subhead">You’ll sign this transfer with your {session.mode === "embedded" ? "LaikosX" : "connected"} wallet.</p><form onSubmit={sendLey} className="send-form"><label>Recipient address<input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck="false" required/></label><label>Amount<input value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} placeholder="0.00" inputMode="decimal" required/><span className="input-suffix">LEY</span></label><div className="available-row"><span>Available</span><button type="button" onClick={() => setSendAmount(balance.ley)}>{numeric(balance.ley, 4)} LEY · Max</button></div><p className="fine-print">Network fees are paid in {chain.ticker}. Verify the recipient address carefully; blockchain transfers can’t be reversed.</p><button className="button button-dark full-button" type="submit" disabled={busy}>{busy ? "Waiting for wallet…" : "Review and send"}<ArrowUpRight size={16}/></button></form>{txHash && <a className="explorer-link" href={`${chain.explorer}/tx/${txHash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={14}/></a>}</section></div>}
+      {showSend && sendAsset && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowSend(false); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="send-title"><button className="modal-close" onClick={() => setShowSend(false)} aria-label="Close"><X size={18}/></button><p className="eyebrow">SEND FROM YOUR WALLET</p><h2 id="send-title">Send {sendAsset.symbol}</h2><p className="subhead">You’ll sign this transfer with your {session.mode === "embedded" ? "LaikosX" : "connected"} wallet.</p><form onSubmit={sendSelectedAsset} className="send-form"><label>Recipient address<input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck="false" required/></label><label>Amount<input value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} placeholder="0.00" inputMode="decimal" required/><span className="input-suffix">{sendAsset.symbol}</span></label><div className="available-row"><span>Available</span><button type="button" onClick={() => setSendAmount(sendAsset.balance)}>{numeric(sendAsset.balance, 5)} {sendAsset.symbol} · Max</button></div><p className="fine-print">Network fees are paid in {chain.ticker}. Verify the recipient and token contract; blockchain transfers can’t be reversed.</p><button className="button button-dark full-button" type="submit" disabled={busy}>{busy ? "Waiting for wallet…" : "Review and send"}<ArrowUpRight size={16}/></button></form>{txHash && <a className="explorer-link" href={`${chain.explorer}/tx/${txHash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={14}/></a>}</section></div>}
     </main>
     <footer className="footer"><span>LaikosX · Self-custody for LEY</span><span>Never share your recovery phrase with anyone.</span></footer>
   </div>;

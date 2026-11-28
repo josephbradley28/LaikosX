@@ -1,19 +1,38 @@
-LaikosX Wallet prototype
+# LaikosX Wallet
 
-This is an early, unaudited, self-custody wallet interface for LEY. Do not use it to store significant funds.
+A browser-based, self-custody EVM wallet for LaikosX. It supports native coins and user-added ERC-20 tokens on its listed networks. This is an early prototype and has not been professionally audited. Do not use it to store significant funds.
 
-Features include creating or importing an EVM recovery phrase, encrypting the wallet in the current browser, connecting an existing browser wallet, viewing ETH and LEY balances on Ethereum or Sepolia, and sending LEY. Swaps open Uniswap and work only if a valid pool with enough liquidity exists.
+## Features
+
+- Create a wallet on this device or import a standard EVM recovery phrase.
+- Encrypt the wallet with a password and keep the encrypted keystore in this browser's local storage.
+- Connect an existing browser wallet such as MetaMask.
+- Switch among Ethereum, Sepolia, Base, Polygon, Arbitrum One, Optimism, BNB Smart Chain, and Avalanche C-Chain.
+- View native coin balances and add ERC-20 tokens by contract address on the selected network.
+- Send a supported network's native coin or any added ERC-20 token after the wallet signs the transfer.
+- Open Uniswap on Ethereum, Base, Polygon, Arbitrum, or Optimism to check for an available swap route.
 
 ## Run locally
 
-From this folder, run npm install and then npm run dev. Use npm run build to make production files.
+```sh
+npm install
+npm run dev
+```
 
-## Wallet recovery and security
+Open the local URL Vite prints in a browser. For production assets, run `npm run build`; the generated files go in `dist/`.
 
-The recovery phrase and signing key are processed in the browser and are not sent to a LaikosX server. Only an encrypted keystore is saved in browser local storage. Keep a private offline backup of the recovery phrase. Clearing browser data can remove the encrypted keystore; LaikosX cannot reset its password or recover a missing phrase.
+## Wallet and recovery
 
-Anyone with the recovery phrase can control the wallet. Never share it or store it in a screenshot. This prototype has not received a security audit; use a low-value wallet while reviewing it.
+The recovery phrase and signing key are processed in the browser. LaikosX does not send them to a server. For a newly created or imported wallet, the app stores only an encrypted Ethereum keystore in browser local storage. Unlocking decrypts it in browser memory for the current session. Lock the wallet when finished, and keep an offline recovery phrase backup. Clearing browser data may remove the encrypted wallet. LaikosX cannot reset the password or recover a missing phrase.
 
-## Networks and swaps
+Anyone with the recovery phrase can control the wallet. Never share it, paste it into messages, or save it in a screenshot. This prototype has not received a security audit; use a separate low-value wallet while reviewing it.
 
-This version supports Ethereum Mainnet and Sepolia only. The default RPC endpoints are public community services and may be rate limited. Swaps open Uniswap; the user must select the correct LEY contract, check for liquidity, and approve every transaction in the wallet. Token deployment does not create a market.
+## Networks and trading
+
+The app reads the existing LEY contract on Ethereum and Sepolia. Other networks show LEY only if the user imports a token contract there. Token imports are not verified: anyone can create a token with a familiar name or symbol, so compare the contract address with a trusted project source before adding, sending, or trading it. Bitcoin, Solana, exchange accounts, and cross-chain transfers are not supported by this prototype.
+
+Built-in RPC endpoints are public community endpoints and may be unavailable or rate limited. Optional RPC overrides can be provided at build time with `VITE_ETHEREUM_RPC_URL` and `VITE_SEPOLIA_RPC_URL`; a key embedded in a browser app is visible to users, so use only public endpoints or keys restricted for public use.
+
+Trading opens Uniswap on supported networks; swaps are performed by that external service after the user reviews and signs them. The link does not guarantee that a token has a market or liquidity. BNB Smart Chain and Avalanche are currently wallet networks only and have no built-in exchange link. The app does not provide a Coinbase listing or exchange account integration.
+
+The embedded wallet derives one EVM address from a standard recovery phrase. It does not derive Bitcoin or Solana addresses, and adding networks here does not deploy LEY representations or connect LayerZero routes. Use a separate low-value wallet until the app has undergone a professional security review.
