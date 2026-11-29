@@ -14,7 +14,7 @@ async function main() {
   if (!contractAddress || !ethers.isAddress(contractAddress)) {
     throw new Error("Set OFT_CONTRACT_ADDRESS to the adapter or OFT deployed on this network.");
   }
-  if (!localEidText || !/^\\d+$/.test(localEidText)) {
+  if (!localEidText || !/^\d+$/.test(localEidText)) {
     throw new Error("Set OFT_LOCAL_ENDPOINT_ID to this chain's LayerZero endpoint ID (EID), not its EVM chain ID.");
   }
   if (!peersText) throw new Error("Set OFT_PEERS_JSON to a JSON object mapping remote LayerZero EIDs to peer contract addresses.");
@@ -26,7 +26,7 @@ async function main() {
   }
   const entries = Object.entries(peers);
   for (const [eidText, address] of entries) {
-    if (!/^\\d+$/.test(eidText) || BigInt(eidText) === 0n || BigInt(eidText) === localEid) {
+    if (!/^\d+$/.test(eidText) || BigInt(eidText) === 0n || BigInt(eidText) === localEid) {
       throw new Error("Invalid remote LayerZero EID: " + eidText);
     }
     if (!ethers.isAddress(address)) throw new Error("Invalid peer address for EID " + eidText);

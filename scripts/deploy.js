@@ -3,10 +3,9 @@ require("dotenv").config();
 
 async function main() {
   const { chainId } = await ethers.provider.getNetwork();
-
-  if (chainId === 1n && process.env.ALLOW_MAINNET_DEPLOYMENT !== "true") {
+  if (chainId !== 11155111n) {
     throw new Error(
-      "Mainnet deployment is disabled by default. Set ALLOW_MAINNET_DEPLOYMENT=true only after reviewing the deployment plan."
+      "This helper deploys only to Sepolia. The existing Ethereum Mainnet LEY token must not be replaced; any new mainnet token requires a separate reviewed deployment plan."
     );
   }
 
