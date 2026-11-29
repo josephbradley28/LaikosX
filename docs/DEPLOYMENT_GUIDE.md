@@ -28,4 +28,4 @@ The design still needs a real deployment and security review before any route ca
 
 Follow the commands in the root [README](../README.md) and the project-specific scripts. Keep private keys and RPC credentials in local environment variables; never put them in source files, screenshots, or Git. Review every network, address, signer, gas amount, and transaction before signing.
 
-Do not run the standard ERC-20 deployment script to replace the existing Ethereum token. Do not set the mainnet override simply to bypass a safeguard. Deployment, bridge configuration, exchange onboarding, and liquidity provision are separate actions and require separate decisions.
+The ordinary ERC-20 deployment helper is restricted to Sepolia. It cannot deploy a replacement token on Ethereum Mainnet. `ALLOW_MAINNET_DEPLOYMENT=true` is required only by the separate LayerZero adapter script that connects to the existing token; it does not authorize deploying a new LEY ERC-20. Never set the override just to bypass a safeguard. Deployment, bridge configuration, exchange onboarding, and liquidity provision are separate actions and require separate decisions.
