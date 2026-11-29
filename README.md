@@ -55,7 +55,7 @@ The standard token deployment script defaults to Sepolia:
 
 npx hardhat run scripts/deploy.js --network sepolia
 
-Mainnet deployment is blocked unless ALLOW_MAINNET_DEPLOYMENT=true is set in the local environment. Review the network, signer, contract, gas cost, and deployment plan before enabling it. Do not use this script to replace the existing Ethereum token.
+This helper is restricted to Sepolia. It cannot deploy another copy of LEY on Ethereum Mainnet. The `ALLOW_MAINNET_DEPLOYMENT=true` override applies only to the separate LayerZero adapter deployment script below, which still requires an independent review.
 
 ## LayerZero rollout
 
