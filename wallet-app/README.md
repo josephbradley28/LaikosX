@@ -27,6 +27,8 @@ Open the local URL Vite prints in a browser. For production assets, run `npm run
 
 LaikosX is configured to package the web app as a native Android or iOS app with Capacitor. This is a build setup, not a store submission: a signed installable app still needs to be built and tested in the platform tools, and the store accounts and licensing requirements in [`../docs/MOBILE_RELEASE_READINESS.md`](../docs/MOBILE_RELEASE_READINESS.md) must be met.
 
+The supplied image remains the LEY coin face at `assets/ley-coin.png`. LaikosX uses a related app mark at `assets/icon.png`, made by rotating the green plus 45 degrees into an X. The app mark is also used for its browser shortcut and Capacitor icon source.
+
 For Android, install Android Studio and its SDK, then run:
 
 ```sh

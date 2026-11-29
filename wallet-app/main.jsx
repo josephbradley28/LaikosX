@@ -7,6 +7,8 @@ import slip10 from "micro-key-producer/slip10.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction as SolanaTransaction } from "@solana/web3.js";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
+import laikosXMark from "./assets/icon.png";
+import laikosCoin from "./assets/ley-coin.png";
 import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown, Copy, ExternalLink, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck, WalletCards, Wallet as WalletIcon, X } from "lucide-react";
 import "./style.css";
 
@@ -499,7 +501,7 @@ function App() {
 
   return <div className="app-shell">
     <header className="topbar">
-      <a className="brand" href="#home" aria-label="LaikosX home"><span className="brand-mark">LX</span><span>Laikos<span className="brand-x">X</span></span></a>
+      <a className="brand" href="#home" aria-label="LaikosX home"><img className="brand-mark brand-coin" src={laikosXMark} alt=""/><span>Laikos<span className="brand-x">X</span></span></a>
       <nav className="topnav"><a className="active" href="#wallet">Wallet</a><a href="#trade">Trade</a></nav>
       <div className="top-actions">
         <label className="network-select"><span className="network-dot"/><select aria-label="Network" value={networkId} onChange={(e) => switchChain(e.target.value)}>{[NETWORKS.bitcoin, NETWORKS.solana, ...Object.values(CHAINS)].map((network) => <option key={network.id} value={network.id}>{network.name}{network.testnet ? " testnet" : ""}</option>)}</select><ChevronDown size={14}/></label>
@@ -517,7 +519,7 @@ function App() {
 
       <section className={`balance-grid${leyToken ? "" : " single-balance"}`}>
         {leyToken && <article className="balance-card primary-balance">
-          <div className="card-top"><span className="token-symbol ley-symbol">L</span><span className="token-label">Laikos <b>LEY</b></span><a className="text-link" href={`${chain.explorer}/token/${leyToken.address}`} target="_blank" rel="noreferrer">View token <ExternalLink size={13}/></a></div>
+          <div className="card-top"><img className="token-symbol coin-symbol" src={laikosCoin} alt="Laikos LEY coin"/><span className="token-label">Laikos <b>LEY</b></span><a className="text-link" href={`${chain.explorer}/token/${leyToken.address}`} target="_blank" rel="noreferrer">View token <ExternalLink size={13}/></a></div>
           <p className="balance-value">{loadingBalance ? <span className="loading-bar"/> : numeric(balance.ley, 3)} <small>LEY</small></p>
           <p className="balance-foot">On {chain.name}{chain.testnet ? " testnet" : ""}</p>
           <div className="card-actions"><button className="button button-dark" onClick={() => openSend({ ...leyToken, balance: balance.ley })}><ArrowUpRight size={16}/> Send LEY</button><button className="button button-light" onClick={() => copy(leyToken.address, "LEY contract address")}><Copy size={15}/> Copy token address</button></div>
@@ -534,7 +536,7 @@ function App() {
       <section className="panel token-panel">
         <div className="panel-heading"><div><p className="eyebrow">ASSETS ON {chain.name.toUpperCase()}</p><h2>Your tokens</h2></div><span className="external-tag">{assets.length} {assets.length === 1 ? "token" : "tokens"}</span></div>
         {isEvmNetwork ? <><p className="panel-copy">Add an EVM token by its contract address on the selected network. A matching name or symbol does not prove that a token is genuine.</p>
-        {assets.length ? <div className="asset-list">{assets.map((asset) => <div className="asset-row" key={asset.address}><span className="token-symbol ley-symbol">{asset.symbol.slice(0, 1).toUpperCase()}</span><div className="asset-name"><b>{asset.symbol}</b><small>{asset.name} · {shortAddress(asset.address)}</small></div><strong>{loadingBalance ? "Loading…" : numeric(balance.tokens[asset.address.toLowerCase()], 5)}</strong><button className="button button-light" onClick={() => openSend({ ...asset, balance: balance.tokens[asset.address.toLowerCase()] || "0" })}>Send</button>{!asset.verifiedByProject && <button className="remove-token" onClick={() => removeToken(asset.address)} aria-label={`Remove ${asset.symbol}`}>Remove</button>}</div>)}</div> : <p className="panel-copy">No tokens are registered for this network yet.</p>}
+        {assets.length ? <div className="asset-list">{assets.map((asset) => <div className="asset-row" key={asset.address}>{asset.verifiedByProject ? <img className="token-symbol coin-symbol" src={laikosCoin} alt="Laikos LEY coin"/> : <span className="token-symbol ley-symbol">{asset.symbol.slice(0, 1).toUpperCase()}</span>}<div className="asset-name"><b>{asset.symbol}</b><small>{asset.name} · {shortAddress(asset.address)}</small></div><strong>{loadingBalance ? "Loading…" : numeric(balance.tokens[asset.address.toLowerCase()], 5)}</strong><button className="button button-light" onClick={() => openSend({ ...asset, balance: balance.tokens[asset.address.toLowerCase()] || "0" })}>Send</button>{!asset.verifiedByProject && <button className="remove-token" onClick={() => removeToken(asset.address)} aria-label={`Remove ${asset.symbol}`}>Remove</button>}</div>)}</div> : <p className="panel-copy">No tokens are registered for this network yet.</p>}
         <form className="add-token-form" onSubmit={addToken}><label>Token contract address<input value={tokenAddress} onChange={(e) => setTokenAddress(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck="false"/></label><button className="button button-dark" type="submit" disabled={addingToken || !tokenAddress}>{addingToken ? "Checking contract…" : "Add token"}</button></form></> : <p className="panel-copy">This version shows native {chain.ticker} balances and supports receiving and sending {chain.ticker}. Token assets on {chain.name} are not supported yet.</p>}
       </section>
 
@@ -578,7 +580,7 @@ function AuthScreen(props) {
   const isImport = screen === "import";
 
   return <div className="auth-shell">
-    <header className="auth-header"><a className="brand" href="#home"><span className="brand-mark">LX</span><span>Laikos<span className="brand-x">X</span></span></a><span className="auth-security"><ShieldCheck size={15}/> Self-custody wallet</span></header>
+    <header className="auth-header"><a className="brand" href="#home"><img className="brand-mark brand-coin" src={laikosXMark} alt=""/><span>Laikos<span className="brand-x">X</span></span></a><span className="auth-security"><ShieldCheck size={15}/> Self-custody wallet</span></header>
     <main className="auth-content">
       <div className="auth-intro"><p className="eyebrow">THE LEY WALLET</p><h1>Your crypto.<br/><span>Your keys.</span></h1><p>Use LaikosX to hold LEY, send it, or connect another wallet. Your recovery phrase stays with you.</p><div className="security-points"><div><span><KeyRound size={16}/></span><div><b>You control the keys</b><small>No LaikosX account or custodian.</small></div></div><div><span><LockKeyhole size={16}/></span><div><b>Encrypted on this device</b><small>Your password unlocks this browser’s wallet.</small></div></div></div></div>
       <section className="auth-card">
