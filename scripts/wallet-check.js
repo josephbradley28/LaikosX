@@ -1,38 +1,47 @@
-
 const { ethers } = require("hardhat");
 require("dotenv").config();
 
+const networks = [
+  { name: "Polygon", rpcEnv: "POLYGON_RPC_URL", symbol: "POL", minBalance: "0.5" },
+  { name: "Base", rpcEnv: "BASE_RPC_URL", symbol: "ETH", minBalance: "0.005" },
+  { name: "BSC", rpcEnv: "BSC_RPC_URL", symbol: "BNB", minBalance: "0.01" },
+  { name: "Arbitrum", rpcEnv: "ARBITRUM_RPC_URL", symbol: "ETH", minBalance: "0.003" },
+  { name: "Avalanche", rpcEnv: "AVALANCHE_RPC_URL", symbol: "AVAX", minBalance: "0.1" }
+];
+
 async function checkWalletBalances() {
-  const walletAddress = "0x6250dF78fe66559a24A11C83c0ae37645C7A088e";
-  console.log(`💰 Checking wallet balances for ${walletAddress} across networks...\n`);
-  
-  const networks = [
-    { name: "Polygon", rpc: "https://polygon-mainnet.g.alchemy.com/v2/JOahiTp6W77jfOnjeR7W2", symbol: "MATIC", minBalance: "0.5" },
-    { name: "Base", rpc: "https://base-mainnet.g.alchemy.com/v2/JOahiTp6W77jfOnjeR7W2", symbol: "ETH", minBalance: "0.005" },
-    { name: "BSC", rpc: "https://bnb-mainnet.g.alchemy.com/v2/JOahiTp6W77jfOnjeR7W2", symbol: "BNB", minBalance: "0.01" },
-    { name: "Arbitrum", rpc: "https://arb-mainnet.g.alchemy.com/v2/JOahiTp6W77jfOnjeR7W2", symbol: "ETH", minBalance: "0.003" },
-    { name: "Avalanche", rpc: "https://avax-mainnet.g.alchemy.com/v2/JOahiTp6W77jfOnjeR7W2", symbol: "AVAX", minBalance: "0.1" }
-  ];
-  
+  const walletAddress = process.env.CHECK_WALLET_ADDRESS;
+  if (!walletAddress || !ethers.isAddress(walletAddress)) {
+    throw new Error("Set CHECK_WALLET_ADDRESS to a valid address in your local .env file.");
+  }
+
+  console.log("Checking configured wallet balances for " + walletAddress + "...\n");
+  let checked = 0;
+
   for (const network of networks) {
+    const rpcUrl = process.env[network.rpcEnv];
+    if (!rpcUrl) {
+      console.log("Skipped " + network.name + ": " + network.rpcEnv + " is not configured.");
+      continue;
+    }
+
+    checked += 1;
     try {
-      const provider = new ethers.JsonRpcProvider(network.rpc);
+      const provider = new ethers.JsonRpcProvider(rpcUrl);
       const balance = await provider.getBalance(walletAddress);
-      const balanceFormatted = ethers.formatEther(balance);
-      
-      const isEnough = parseFloat(balanceFormatted) >= parseFloat(network.minBalance);
-      const status = isEnough ? "✅" : "❌";
-      
-      console.log(`${status} ${network.name}: ${balanceFormatted} ${network.symbol} (min: ${network.minBalance})`);
+      const formatted = ethers.formatEther(balance);
+      const enough = balance >= ethers.parseEther(network.minBalance);
+      console.log((enough ? "OK" : "LOW") + " " + network.name + ": " + formatted + " " + network.symbol + " (guide: " + network.minBalance + ")");
+      await provider.destroy();
     } catch (error) {
-      console.log(`❌ ${network.name}: Connection failed`);
+      console.log("Unavailable " + network.name + ": " + error.message);
     }
   }
-  
-  console.log("\n📋 Next Steps:");
-  console.log("1. Ensure you have sufficient balances above");
-  console.log("2. Deploy to lowest-cost networks first (Polygon, BSC)");
-  console.log("3. Use 'Deploy All Networks' workflow for batch deployment");
+
+  if (checked === 0) console.log("No checks ran. Configure one or more RPC URLs in .env.");
 }
 
-checkWalletBalances();
+checkWalletBalances().catch((error) => {
+  console.error("Wallet balance check failed:", error.message);
+  process.exitCode = 1;
+});

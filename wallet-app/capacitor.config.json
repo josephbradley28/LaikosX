@@ -1,0 +1,11 @@
+{
+  "appId": "com.laikosx.wallet",
+  "appName": "LaikosX",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

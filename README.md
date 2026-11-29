@@ -1,180 +1,106 @@
+# Laikos (LEY) Token
 
-# Laikos (LEY) Token - Universal Multi-Chain Implementation
+<p align="center"><img src="wallet-app/assets/ley-coin.png" width="180" alt="Laikos LEY coin face"></p>
 
-## 🌍 About Laikos
-Laikos (LEY) represents every person on Earth with a fixed supply of **8,231,613,070 tokens** - matching the global population. This ERC20 token is designed for universal adoption across multiple blockchain networks.
+Laikos (LEY) has a fixed-supply Ethereum token and a cross-chain design for moving it to supported blockchains.
 
-## 📊 Token Details
-- **Name:** Laikos
-- **Symbol:** LEY  
-- **Total Supply:** 8,231,613,070 (Fixed)
-- **Decimals:** 18
-- **Standard:** ERC20 + LayerZero OFT
+The coin face above is the official LEY coin image. LaikosX uses a matching app mark made by rotating the green plus into an X. These are artwork assets; adding them does not change token metadata, exchange listings, or deployed contracts.
 
-## 🚀 Live Deployments
+## Token details
 
-| Network | Contract Address | Status |
-|---------|------------------|--------|
-| **Ethereum Mainnet** | `0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d` | ✅ Live |
-| **Sepolia Testnet** | `0x899FF3B027580d439A6789D87f673C2820Fe85Ff` | ✅ Live |
+- Name: Laikos
+- Symbol: LEY
+- Fixed supply: 8,231,613,070 tokens, with 18 decimals
+- Existing Ethereum token: contracts/Laikos.sol
+- Ethereum bridge adapter: contracts/LaikosOFTAdapter.sol
+- Destination-chain token: contracts/LaikosOFT.sol
 
-## 📁 Project Structure
+## Existing deployments
 
-```
-Laikos-Project/
-├── contracts/
-│   ├── Laikos.sol                 # Standard ERC20 implementation
-│   └── LaikosOFT.sol             # LayerZero universal token
-├── scripts/
-│   ├── deploy.js                 # Multi-network deployment
-│   ├── deploy-universal.js       # LayerZero deployment
-│   ├── verify.js                 # Contract verification
-│   └── deployment-check.js       # Pre-deployment validation
-├── test/
-│   └── Laikos.test.js           # Comprehensive test suite
-├── laikos-expansion/            # Multi-chain expansion tools
-├── marketing/                   # Launch materials
-├── token-integration/          # Registry submissions
-└── registry-submissions/       # Exchange applications
-```
+These addresses refer to the standard ERC20 contracts already in the project. This change does not deploy or alter any on-chain contract.
 
-## 🛠️ Quick Start
+| Network | Contract address | Status |
+| --- | --- | --- |
+| Ethereum Mainnet | 0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d | Existing deployment |
+| Sepolia | 0x899FF3B027580d439A6789D87f673C2820Fe85Ff | Existing deployment |
 
-### Prerequisites
-- Node.js v18+
-- npm or yarn
-- Ethereum wallet with ETH for gas
+## How cross-chain LEY works
 
-### Installation
+The Ethereum LEY token stays the source coin. One LayerZero adapter is placed around it. When LEY moves from Ethereum to a connected chain, the adapter locks the original tokens and the destination token issues the matching representation. When LEY returns, that representation is burned and the locked Ethereum tokens are released. This avoids creating a second full supply.
 
-```bash
-# Clone the repository
-git clone https://github.com/josephbradley28/LaikosX.git
-cd LaikosX
+Each destination chain gets a zero-supply OFT. The Ethereum adapter and destination OFTs must be set as trusted peers in both directions. LayerZero message security settings must also be reviewed for each route.
 
-# Install dependencies
-npm install
+This supports EVM chains that LayerZero currently supports after each is individually deployed and configured. It does not automatically make LEY available on every chain. Non-EVM chains such as Solana need a separate implementation. Check current LayerZero endpoint support and addresses in its official docs before deployment.
 
-# Create environment file
-cp .env.example .env
-# Add your private key and RPC URLs to .env
-```
+## Setup
 
-### Environment Setup
+Requirements: Node.js 18 or later and npm.
 
-Create `.env` file with:
+1. Run npm install.
+2. Copy .env.example to .env.
+3. Add only the RPC URLs and keys needed for your work.
 
-```bash
-PRIVATE_KEY=your_wallet_private_key
-MAINNET_RPC_URL=your_ethereum_rpc_url
-SEPOLIA_RPC_URL=your_sepolia_rpc_url
-ETHERSCAN_API_KEY=your_etherscan_api_key
-ALCHEMY_API_KEY=your_alchemy_api_key
-```
+Keep .env out of Git. Never commit private keys or RPC credentials. Revoke or rotate any provider credential that was previously exposed in project history.
 
-## 🚀 Deployment
+## Compile and inspect
 
-### Compile Contracts
-```bash
-npx hardhat compile
-```
+- Compile: npx hardhat compile
+- Deployment readiness: npx hardhat run scripts/deployment-check.js --network sepolia
 
-### Run Tests
-```bash
-npx hardhat test
-```
+The balance checker reads CHECK_WALLET_ADDRESS and configured RPC URL variables from .env. It has no embedded project wallet or provider key.
 
-### Deploy to Networks
-```bash
-# Deploy to Sepolia testnet
+## Standard ERC20 deployment
+
+The standard token deployment script defaults to Sepolia:
+
 npx hardhat run scripts/deploy.js --network sepolia
 
-# Deploy to Ethereum mainnet
-npx hardhat run scripts/deploy.js --network mainnet
+This helper is restricted to Sepolia. It cannot deploy another copy of LEY on Ethereum Mainnet. The `ALLOW_MAINNET_DEPLOYMENT=true` override applies only to the separate LayerZero adapter deployment script below, which still requires an independent review.
 
-# Deploy LayerZero universal version
-npx hardhat run scripts/deploy-universal.js --network sepolia
+## LayerZero rollout
+
+The LayerZero OFT package version is pinned in package.json. Deploy the source adapter exactly once on Ethereum Mainnet, pointing it at the existing LEY token. The deployment script checks the address, contract code, decimals, and supply first:
+
+LAIKOS_TOKEN_ADDRESS=0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d npx hardhat run scripts/deploy-oft-adapter.js --network mainnet
+
+This requires ALLOW_MAINNET_DEPLOYMENT=true, an Ethereum OFT_ENDPOINT_ADDRESS, an OFT_DELEGATE_ADDRESS, and a configured signer. No deployment is performed by editing this repository.
+
+On each supported destination EVM network, configure its RPC, endpoint, and delegate, then deploy its zero-supply token:
+
+npx hardhat run scripts/deploy-universal.js --network <network-name>
+
+Set that chain's LayerZero endpoint ID (EID), which differs from its EVM chain ID. Set OFT_CONTRACT_ADDRESS to the adapter or OFT on the current network, and OFT_PEERS_JSON to a JSON map of remote EIDs to peer addresses. Then run:
+
+npx hardhat run scripts/configure-oft-peers.js --network <network-name>
+
+Peer setup is owner-only. Set reciprocal peers on every remote chain. Configure and review LayerZero send/receive security, DVNs, and executor settings separately on both sides. Test on testnet before any mainnet transfer. Verify deployments, peers, security settings, and recovery steps before a production launch.
+
+This repository change does not deploy an OFT, configure live pathways, or alter existing on-chain contracts. Each chain still needs deployment, verification, funding, security review, and ongoing operations.
+
+## LaikosX wallet app
+
+The separate `wallet-app/` folder contains the LaikosX self-custody wallet. It can create or import a recovery phrase wallet and connect an existing browser wallet for EVM networks. On Android and iOS, the encrypted keystore is stored with the device KeyStore/Keychain through Capacitor Secure Storage; on the web it remains in browser local storage. The app supports Ethereum, Sepolia, Base, Polygon, Arbitrum One, Optimism, BNB Smart Chain, Avalanche C-Chain, Bitcoin mainnet, and Solana mainnet. Phrase wallets derive Bitcoin SegWit and Solana addresses from the same phrase and support native BTC and SOL balances and transfers. EVM networks support native coin balances and importing and sending ERC-20 tokens. Before sending, the app shows the recipient, asset, network, amount and an estimated network fee for review. It records recent sends locally and can export those recorded sends as CSV. A live market watchlist displays Binance spot prices in USDT, 24-hour movement and volume, refreshes every minute, and lets users save coins to a local watchlist. Buy/Swap actions can preselect supported assets in the SwapKit widget; that still requires a configured widget key and a compatible wallet. Market prices are references, not swap quotes. Existing Uniswap links remain as a fallback.
+
+To run it locally:
+
+```sh
+cd wallet-app
+npm install
+npm run dev
 ```
 
-### Verify Contracts
-```bash
-npx hardhat run scripts/verify.js --network mainnet
-```
+This is an early, unaudited wallet prototype. Do not use it to store significant funds. Back up the recovery phrase offline; LaikosX cannot recover a lost password or phrase. Native secure storage and the wallet flows still need real-device testing and independent review. Imported token details are not verified; check contract addresses against trusted sources. Recent activity is stored on this device and only includes sends made through this app; it is not a complete transaction or tax statement. Bitcoin balance and broadcast requests use the public mempool.space API, and Solana requests use the configured Solana RPC. Public services can be unavailable or rate limited. The trade widget requires the project owner to create and domain-restrict its credentials, and users connect a wallet supported by the widget; it does not connect the built-in phrase wallet automatically. Routes depend on provider support and available liquidity. Building this app does not deploy tokens, create liquidity, or create exchange listings. See [`docs/LAIKOSX_PRODUCT_ROADMAP.md`](docs/LAIKOSX_PRODUCT_ROADMAP.md) for the next steps.
 
-## 🌐 Multi-Chain Expansion
+## Project layout
 
-The project includes expansion tools for deploying to 30+ networks:
+- contracts/: ERC20, adapter, and destination OFT
+- scripts/: deployment, peer configuration, verification, and wallet utilities
+- wallet-app/: self-custody LEY wallet interface
+- test/: contract test suite
+- laikos-expansion/: multi-chain project materials
+- docs/: project documentation
+- docs/PROJECT_SECURITY_REVIEW.md: manual project security review and remaining release gates
 
-- **Ethereum** (Mainnet, Sepolia)
-- **Polygon** (Mainnet, Mumbai)  
-- **BSC** (Binance Smart Chain)
-- **Arbitrum** (One, Nova)
-- **Base** (Coinbase L2)
-- **Avalanche** (C-Chain)
-- **Blast**, **Linea**, and more
+## License
 
-See `/laikos-expansion/` for network-specific configurations.
-
-## 📈 Token Economics
-
-- **Fixed Supply:** No minting or burning capabilities
-- **Fair Distribution:** Designed for global accessibility
-- **Cross-Chain:** LayerZero integration for seamless transfers
-- **Security:** OpenZeppelin standards with comprehensive testing
-
-## 🔗 Important Links
-
-- **Website:** https://laikos.world
-- **Ethereum Contract:** https://etherscan.io/address/0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d
-- **Sepolia Contract:** https://sepolia.etherscan.io/address/0x899FF3B027580d439A6789D87f673C2820Fe85Ff
-- **Documentation:** See `/docs/` directory
-
-## 🧪 Testing
-
-Comprehensive test suite covering:
-- Basic ERC20 functionality
-- Ownership management  
-- Transfer restrictions
-- Edge cases and security
-
-```bash
-npx hardhat test
-```
-
-## 🔐 Security
-
-- **OpenZeppelin:** Battle-tested contract standards
-- **Fixed Supply:** Prevents inflation attacks
-- **Ownership:** Standard Ownable pattern
-- **Auditing:** Ready for professional security audits
-
-## 📝 Development
-
-### Adding New Networks
-
-1. Update `hardhat.config.js` with network configuration
-2. Add RPC URL to `.env`
-3. Configure block explorer API key
-4. Test deployment on testnet first
-
-### Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🤝 Community
-
-- **GitHub:** https://github.com/josephbradley28/LaikosX
-- **Issues:** Report bugs and request features via GitHub Issues
-- **Discussions:** Join community discussions in GitHub Discussions
-
----
-
-**Laikos (LEY) - Connecting Every Person on Earth Through Blockchain** 🌍
+MIT. See LICENSE.

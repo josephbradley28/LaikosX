@@ -1,7 +1,7 @@
 {
-  "name": "nodejs",
+  "name": "laikosx",
   "version": "1.0.0",
-  "description": "",
+  "description": "Laikos (LEY) token contracts and deployment tooling",
   "main": "index.js",
   "scripts": {
     "compile": "npx hardhat compile",
@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@layerzerolabs/oft-evm": "4.0.1",
     "@types/node": "^22.13.11",
     "ethers": "^6.15.0"
   },

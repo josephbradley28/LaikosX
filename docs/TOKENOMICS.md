@@ -1,142 +1,56 @@
+# Laikos (LEY): token facts and open decisions
 
-# 💰 Laikos (LEY) Tokenomics
+This document describes what the repository's contracts implement. It separates those facts from ideas that have not been built, deployed, audited, or approved. It does not make a claim about LEY's price or investment value.
 
-## Token Overview
+## Implemented in the standard Ethereum token source
 
-| Parameter | Value |
-|-----------|-------|
-| **Name** | Laikos |
-| **Symbol** | LEY |
-| **Standard** | ERC20 |
-| **Total Supply** | 8,231,613,070 LEY |
-| **Decimals** | 18 |
-| **Supply Type** | Fixed (Non-mintable) |
+| Item | Current source-code fact |
+| --- | --- |
+| Name and symbol | Laikos (LEY) |
+| Standard | ERC-20 |
+| Decimals | 18 |
+| Initial supply | 8,231,613,070 LEY |
+| Minting | The constructor mints the initial supply once to the deployer. The standard token source has no public mint function. |
+| Token holder rights | The ERC-20 contract itself does not implement voting, staking, dividends, or a claim on company assets. |
 
-## Supply Justification
+The standard token contract is [`contracts/Laikos.sol`](../contracts/Laikos.sol). The contract source does not promise that LEY will have a market, liquidity, exchange listing, or practical use.
 
-### Population Representation
-The total supply of **8,231,613,070 LEY** represents the estimated world population, with each token symbolically representing one person on Earth. This creates a meaningful connection between the digital asset and global humanity.
+## Addresses recorded by the project
 
-### Supply Distribution Models
+The repository currently lists these addresses. Check the network and contract source in the relevant explorer before sending, importing, or trading tokens. A project README entry is not itself an independent audit or proof of exchange support.
 
-#### Option A: Multi-Chain Separate Supplies
-- Each network deployment receives full 8.2B supply
-- Independent token economies per chain
-- Maximum liquidity per network
-- Traditional multi-chain approach
+| Network | Address | Explorer |
+| --- | --- | --- |
+| Ethereum Mainnet | `0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d` | [Open on Etherscan](https://etherscan.io/token/0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d) |
+| Sepolia test network | `0x899FF3B027580d439A6789D87f673C2820Fe85Ff` | [Open on Sepolia Etherscan](https://sepolia.etherscan.io/token/0x899FF3B027580d439A6789D87f673C2820Fe85Ff) |
 
-#### Option B: Universal Shared Supply (LayerZero)
-- Single 8.2B supply shared across ALL chains
-- Cross-chain transfers via LayerZero
-- Unified global token economy
-- Modern cross-chain approach
+Sepolia is for testing; its tokens are not the Ethereum Mainnet asset and have no intended real-world value.
 
-## Economic Model
+## Cross-chain status
 
-### Fixed Supply Benefits
-- **No Inflation**: Supply cannot be increased
-- **Deflationary Pressure**: Natural scarcity mechanics
-- **Store of Value**: Predictable monetary policy
-- **Community Trust**: Transparent, immutable economics
+The repository contains a LayerZero adapter design for locking the existing Ethereum LEY and zero-starting destination OFTs for supported EVM networks. These source files are not proof that the adapter, destination tokens, or pathways have been deployed or configured. Each route needs its own deployment, reciprocal peer setup, security settings, testing, verification, and monitoring. See the [deployment notes](DEPLOYMENT_GUIDE.md) and [official LayerZero documentation](https://docs.layerzero.network/v2).
 
-### Utility Mechanisms
-- **Governance**: Community decision-making power
-- **Staking**: Network participation rewards
-- **DeFi Integration**: Yield generation opportunities
-- **Cross-Chain Bridging**: Multi-network utility
+No Solana LEY token is defined by these EVM contracts. A Solana representation would require a separate design, supply controls, independent review, and an explicitly chosen bridge or issuance model. Do not describe it as available until that work is complete.
 
-## Distribution Strategy
+## Distribution, liquidity, and trading
 
-### Initial Distribution (Ethereum Mainnet)
-- **100%** to deployer wallet initially
-- Subsequent distribution through:
-  - Community airdrops
-  - Liquidity pool creation
-  - Ecosystem partnerships
-  - Development funding
+The standard contract sends the initial supply to the deployment address. This repository does not provide a verified current holder distribution, vesting schedule, treasury allocation, market-maker agreement, liquidity commitment, or exchange listing. Those details should be published only after they are confirmed with on-chain records and signed agreements where relevant.
 
-### Multi-Network Launch
-1. **Phase 1** (Q2 2025): 5 major networks
-2. **Phase 2** (Q3 2025): 15 additional networks
-3. **Phase 3** (Q4 2025): All 30+ configured networks
+Wallet support, token deployment on a chain, a trading route, liquidity, and a centralized-exchange listing are different things. None automatically creates the others. In particular, a Coinbase listing or trading availability must not be claimed unless Coinbase itself confirms it.
 
-## Liquidity Strategy
+## Utility and governance
 
-### DEX Listings Priority
-1. **Uniswap V3** (Ethereum) - Primary trading pair
-2. **PancakeSwap** (BSC) - Secondary market
-3. **QuickSwap** (Polygon) - L2 trading
-4. **TraderJoe** (Avalanche) - Multi-chain expansion
+The ERC-20 source does not implement governance, staking rewards, dividends, fee discounts, or other product utility. These are possible future product ideas only. Before announcing one, document what it does, who operates it, how it is funded, what users must do, and whether it requires a contract change or compliance review.
 
-### Initial Liquidity Pools
-- LEY/ETH (Ethereum)
-- LEY/BNB (BSC)
-- LEY/MATIC (Polygon)
-- LEY/USDC (Multi-chain stablecoin pairs)
+## Trust and launch gates
 
-## Value Accrual Mechanisms
+Before expanding the token to other networks or promoting a new use:
 
-### Network Effects
-- More chains = more utility
-- More users = more demand
-- More applications = more value
+1. Publish and keep current the official contract addresses and explorer links.
+2. Publish confirmed supply, treasury, distribution, and any vesting addresses with evidence.
+3. Complete an independent audit of the token and bridge contracts and publish the report and fixes.
+4. Test each cross-chain route, including failure and recovery cases, before mainnet use.
+5. Name a real user purpose and publish accurate risk and availability information.
+6. Confirm the legal, financial-promotion, partner, and exchange requirements for each target market.
 
-### Governance Premium
-- Voting rights on protocol upgrades
-- Treasury management decisions
-- Community grant allocations
-
-### Ecosystem Integration
-- DeFi protocol partnerships
-- GameFi integration opportunities
-- NFT marketplace utility
-- Payment gateway adoption
-
-## Risk Factors
-
-### Technical Risks
-- Smart contract bugs (mitigated by OpenZeppelin)
-- Cross-chain bridge security
-- Network congestion impacts
-
-### Market Risks
-- Crypto market volatility
-- Regulatory changes
-- Competition from similar projects
-
-### Mitigation Strategies
-- Professional security audits
-- Conservative development approach
-- Strong community governance
-- Legal compliance focus
-
-## Long-term Vision
-
-### Year 1: Foundation
-- Multi-chain deployment
-- Initial liquidity establishment
-- Community building
-
-### Year 2: Expansion
-- DeFi ecosystem integration
-- Governance mechanism launch
-- Real-world adoption pilots
-
-### Year 3: Maturity
-- Full decentralized governance
-- Major payment integration
-- Global recognition as population token
-
-## Conclusion
-
-Laikos (LEY) represents a unique approach to tokenomics, combining:
-- **Meaningful Supply**: Population-based token count
-- **Technical Innovation**: Multi-chain and LayerZero support
-- **Economic Soundness**: Fixed supply with clear utility
-- **Community Focus**: Decentralized governance vision
-
-The tokenomics are designed to create long-term value through scarcity, utility, and global adoption while maintaining transparency and community governance principles.
-
----
-
-*Tokenomics subject to community governance decisions and market conditions*
+Until these gates are met, LEY should be presented as an existing Ethereum ERC-20 with a proposed, not live, cross-chain design. No price, return, adoption, or listing outcome is promised.
