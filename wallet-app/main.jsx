@@ -7,13 +7,15 @@ import slip10 from "micro-key-producer/slip10.js";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction as SolanaTransaction } from "@solana/web3.js";
 import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
+import { SecureStorage } from "@capnative/capacitor-secure-storage";
 import laikosXMark from "./assets/icon.png";
 import laikosCoin from "./assets/ley-coin.png";
-import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown, Copy, ExternalLink, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck, WalletCards, Wallet as WalletIcon, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown, Copy, Download, ExternalLink, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck, WalletCards, Wallet as WalletIcon, X } from "lucide-react";
 import "./style.css";
 
 const STORAGE_KEY = "laikosx.encrypted-wallet.v1";
 const CUSTOM_ASSETS_KEY = "laikosx.custom-assets.v1";
+const ACTIVITY_KEY = "laikosx.activity.v1";
 const BITCOIN_API = "https://mempool.space/api";
 const SOLANA_RPC = import.meta.env.VITE_SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 const SWAPKIT_WIDGET_ID = import.meta.env.VITE_SWAPKIT_WIDGET_ID || "";
@@ -74,6 +76,31 @@ const NETWORKS = {
 
 const DEFAULT_CUSTOM_ASSETS = {};
 
+const readActivity = () => {
+  try {
+    const stored = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "[]");
+    return Array.isArray(stored) ? stored.filter((entry) => entry && typeof entry === "object").slice(0, 200) : [];
+  } catch { return []; }
+};
+
+const readEncryptedWallet = async () => {
+  if (Capacitor.isNativePlatform()) {
+    const { value } = await SecureStorage.get({ key: STORAGE_KEY });
+    return value;
+  }
+  return localStorage.getItem(STORAGE_KEY);
+};
+
+const saveEncryptedWallet = async (encrypted) => {
+  if (Capacitor.isNativePlatform()) {
+    await SecureStorage.set({ key: STORAGE_KEY, value: encrypted });
+    const { value } = await SecureStorage.get({ key: STORAGE_KEY });
+    if (value !== encrypted) throw new Error("Secure storage could not verify the saved wallet.");
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, encrypted);
+};
+
 const readCustomAssets = () => {
   try {
     const stored = JSON.parse(localStorage.getItem(CUSTOM_ASSETS_KEY) || "{}");
@@ -101,10 +128,13 @@ const solToLamports = (value) => parseDecimalUnits(value, 9, "SOL");
 function App() {
   const [networkId, setNetworkId] = useState("1");
   const [hasEncryptedWallet, setHasEncryptedWallet] = useState(() => Boolean(localStorage.getItem(STORAGE_KEY)));
+  const [storageReady, setStorageReady] = useState(() => !Capacitor.isNativePlatform());
   const [session, setSession] = useState(null);
-  const [screen, setScreen] = useState(() => localStorage.getItem(STORAGE_KEY) ? "unlock" : "welcome");
+  const [screen, setScreen] = useState(() => Capacitor.isNativePlatform() ? "storage" : localStorage.getItem(STORAGE_KEY) ? "unlock" : "welcome");
   const [pendingWallet, setPendingWallet] = useState(null);
   const [backupConfirmed, setBackupConfirmed] = useState(false);
+  const [backupChallenge, setBackupChallenge] = useState([]);
+  const [backupAnswers, setBackupAnswers] = useState(["", ""]);
   const [phrase, setPhrase] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -121,9 +151,44 @@ function App() {
   const [sendAmount, setSendAmount] = useState("");
   const [showSend, setShowSend] = useState(false);
   const [sendAsset, setSendAsset] = useState(null);
+  const [reviewTransfer, setReviewTransfer] = useState(false);
+  const [feeEstimate, setFeeEstimate] = useState("");
   const [tokenAddress, setTokenAddress] = useState("");
   const [addingToken, setAddingToken] = useState(false);
   const [swapWidgetReady, setSwapWidgetReady] = useState(false);
+  const [activity, setActivity] = useState(readActivity);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+    let cancelled = false;
+    const prepareNativeWalletStorage = async () => {
+      try {
+        let { value } = await SecureStorage.get({ key: STORAGE_KEY });
+        const legacyValue = localStorage.getItem(STORAGE_KEY);
+        if (!value && legacyValue) {
+          await SecureStorage.set({ key: STORAGE_KEY, value: legacyValue });
+          const verified = await SecureStorage.get({ key: STORAGE_KEY });
+          if (verified.value !== legacyValue) throw new Error("The existing wallet could not be verified in secure storage.");
+          value = verified.value;
+          localStorage.removeItem(STORAGE_KEY);
+        } else if (value && legacyValue === value) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        if (cancelled) return;
+        setHasEncryptedWallet(Boolean(value));
+        setScreen(value ? "unlock" : "welcome");
+      } catch {
+        if (!cancelled) {
+          setScreen("storage-error");
+          setError("LaikosX could not access secure phone storage. Your existing wallet data has been left untouched.");
+        }
+      } finally {
+        if (!cancelled) setStorageReady(true);
+      }
+    };
+    prepareNativeWalletStorage();
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return undefined;
@@ -262,14 +327,25 @@ function App() {
     localStorage.setItem(CUSTOM_ASSETS_KEY, JSON.stringify(customAssets));
   }, [customAssets]);
 
+  useEffect(() => {
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity.slice(0, 200)));
+  }, [activity]);
+
   const startCreateWallet = () => {
     clearMessages();
     if (password.length < 12) return setError("Choose a password with at least 12 characters.");
     if (password !== confirmPassword) return setError("Those passwords do not match.");
     try {
       const fresh = HDNodeWallet.createRandom();
+      const words = fresh.mnemonic.phrase.split(" ");
+      const random = crypto.getRandomValues(new Uint32Array(words.length));
+      const first = random[0] % words.length;
+      let second = random[1] % words.length;
+      if (second === first) second = (second + 1) % words.length;
       setPendingWallet(fresh);
       setBackupConfirmed(false);
+      setBackupChallenge([first, second]);
+      setBackupAnswers(["", ""]);
       setPhrase(fresh.mnemonic.phrase);
       setScreen("backup");
     } catch {
@@ -279,14 +355,17 @@ function App() {
 
   const finishCreateWallet = async () => {
     if (!pendingWallet) return;
+    const words = pendingWallet.mnemonic.phrase.split(" ");
+    const answersMatch = backupChallenge.every((position, index) => backupAnswers[index].trim().toLowerCase() === words[position]);
+    if (!answersMatch) return setError("Those words do not match the recovery phrase. Check your written backup and try again.");
     setBusy(true); clearMessages();
     try {
       const encrypted = await pendingWallet.encrypt(password);
-      localStorage.setItem(STORAGE_KEY, encrypted);
+      await saveEncryptedWallet(encrypted);
       setHasEncryptedWallet(true);
       setSession({ mode: "embedded", wallet: pendingWallet, address: pendingWallet.address });
       setPendingWallet(null); setPhrase(""); setPassword(""); setConfirmPassword(""); setScreen("app");
-      setNotice("Wallet created. Your encrypted wallet is stored in this browser.");
+      setNotice(Capacitor.isNativePlatform() ? "Wallet created. Its encrypted keystore is saved in secure device storage." : "Wallet created. Its encrypted keystore is saved in this browser.");
     } catch {
       setError("Could not encrypt and save this wallet. Keep your recovery phrase safe and try again.");
     } finally { setBusy(false); }
@@ -300,11 +379,11 @@ function App() {
       const imported = HDNodeWallet.fromPhrase(phrase.trim());
       setBusy(true);
       const encrypted = await imported.encrypt(password);
-      localStorage.setItem(STORAGE_KEY, encrypted);
+      await saveEncryptedWallet(encrypted);
       setHasEncryptedWallet(true);
       setSession({ mode: "embedded", wallet: imported, address: imported.address });
       setPassword(""); setPhrase(""); setScreen("app");
-      setNotice("Wallet imported and encrypted in this browser.");
+      setNotice(Capacitor.isNativePlatform() ? "Wallet imported. Its encrypted keystore is saved in secure device storage." : "Wallet imported and encrypted in this browser.");
     } catch {
       setError("That recovery phrase could not be imported. Check each word and try again.");
     } finally { setBusy(false); }
@@ -313,7 +392,7 @@ function App() {
   const unlockWallet = async () => {
     clearMessages(); setBusy(true);
     try {
-      const encrypted = localStorage.getItem(STORAGE_KEY);
+      const encrypted = await readEncryptedWallet();
       if (!encrypted) { setScreen("welcome"); return; }
       const unlocked = await Wallet.fromEncryptedJson(encrypted, password);
       setSession({ mode: "embedded", wallet: unlocked, address: unlocked.address });
@@ -390,6 +469,43 @@ function App() {
 
   const removeToken = (address) => setCustomAssets((current) => ({ ...current, [networkId]: (current[networkId] || []).filter((asset) => asset.address.toLowerCase() !== address.toLowerCase()) }));
 
+  const estimateNetworkFee = async () => {
+    if (networkId === "bitcoin") {
+      const [utxoResponse, feeResponse] = await Promise.all([
+        fetch(`${BITCOIN_API}/address/${bitcoinAccount.address}/utxo`),
+        fetch(`${BITCOIN_API}/v1/fees/recommended`),
+      ]);
+      if (!utxoResponse.ok || !feeResponse.ok) throw new Error("Could not estimate the Bitcoin network fee. Try again shortly.");
+      const [utxos, fees] = await Promise.all([utxoResponse.json(), feeResponse.json()]);
+      const feeRate = Number(fees.halfHourFee ?? fees.hourFee ?? 2);
+      if (!Array.isArray(utxos) || !Number.isFinite(feeRate) || feeRate <= 0 || feeRate > 500) throw new Error("The Bitcoin fee estimate was invalid. Try again shortly.");
+      const amountSats = bitcoinToSats(sendAmount);
+      const spendable = utxos.filter((item) => item.status?.confirmed && /^[0-9a-f]{64}$/i.test(item.txid) && Number.isInteger(item.vout) && Number.isSafeInteger(item.value) && item.value > 0);
+      let total = 0n;
+      let fee = 0n;
+      for (let index = 0; index < spendable.length; index += 1) {
+        total += BigInt(spendable[index].value);
+        fee = BigInt(Math.ceil(feeRate * (10 + (index + 1) * 68 + 2 * 31)));
+        if (total >= amountSats + fee) break;
+      }
+      if (!spendable.length || total < amountSats + fee) throw new Error("The confirmed BTC balance is too low for this amount and estimated fee.");
+      return `About ${formatUnits(fee, 8)} BTC (estimate; the final fee can change).`;
+    }
+    if (networkId === "solana") return "About 0.000005 SOL for this basic transfer (estimate; the network sets the final fee).";
+
+    const feeData = await readProvider.getFeeData();
+    const pricePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
+    if (!pricePerGas) throw new Error("Could not estimate the EVM network fee. Try again shortly.");
+    let gasLimit = 21_000n;
+    if (!sendAsset.native) {
+      const decimals = sendAsset.decimals;
+      const amount = parseUnits(sendAmount, decimals);
+      const signerAddress = session.mode === "embedded" ? session.address : await session.signer.getAddress();
+      gasLimit = await new Contract(sendAsset.address, TOKEN_ABI, readProvider).transfer.estimateGas(recipient, amount, { from: signerAddress });
+    }
+    return `Up to ${formatEther(gasLimit * pricePerGas)} ${chain.ticker} (estimate; the final fee can change).`;
+  };
+
   const sendSelectedAsset = async (event) => {
     event.preventDefault(); clearMessages();
     if (!sendAsset) return setError("Choose an asset to send.");
@@ -401,7 +517,18 @@ function App() {
       try { new PublicKey(recipient.trim()); }
       catch { return setError("Enter a valid Solana address."); }
     } else if (!isAddress(recipient)) return setError("Enter a valid destination wallet address.");
+    if (!reviewTransfer) {
+      setBusy(true);
+      try {
+        setFeeEstimate(await estimateNetworkFee());
+        setReviewTransfer(true);
+      } catch (e) {
+        setError(e?.shortMessage || e?.reason || e?.message || "Could not estimate the network fee. No transfer was sent.");
+      } finally { setBusy(false); }
+      return;
+    }
     setBusy(true);
+    let submittedHash = "";
     try {
       if (networkId === "bitcoin") {
         if (!bitcoinAccount || !bitcoinChange) throw new Error("Bitcoin sending requires a LaikosX recovery phrase wallet.");
@@ -437,6 +564,7 @@ function App() {
         const response = await fetch(`${BITCOIN_API}/tx`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: tx.hex });
         const hash = (await response.text()).trim();
         if (!response.ok || !/^[0-9a-f]{64}$/i.test(hash)) throw new Error(hash || "Bitcoin broadcast failed.");
+        submittedHash = hash;
         setTxHash(hash);
         setNotice("Bitcoin transfer broadcast. Confirmation may take time.");
       } else if (networkId === "solana") {
@@ -448,6 +576,7 @@ function App() {
         if (amountLamports > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("That SOL amount is too large to send from this wallet.");
         const transaction = new SolanaTransaction().add(SystemProgram.transfer({ fromPubkey: solanaKeypair.publicKey, toPubkey: new PublicKey(recipient.trim()), lamports: Number(amountLamports) }));
         const hash = await connection.sendTransaction(transaction, [solanaKeypair], { preflightCommitment: "confirmed" });
+        submittedHash = hash;
         setTxHash(hash);
         setNotice("Transfer submitted. Waiting for network confirmation…");
         await connection.confirmTransaction(hash, "confirmed");
@@ -459,12 +588,27 @@ function App() {
         const tx = sendAsset.native
           ? await signer.sendTransaction({ to: recipient, value: amount })
           : await new Contract(sendAsset.address, TOKEN_ABI, signer).transfer(recipient, amount);
+        submittedHash = tx.hash;
         setTxHash(tx.hash);
         setNotice("Transfer submitted. Waiting for network confirmation…");
         await tx.wait();
       }
       if (networkId !== "bitcoin") setNotice(`${sendAsset.symbol} transfer confirmed.`);
+      setActivity((current) => [{
+        id: `${networkId}:${submittedHash}`,
+        network: chain.name,
+        networkId,
+        explorer: chain.explorer,
+        ticker: sendAsset.symbol,
+        amount: sendAmount,
+        recipient,
+        hash: submittedHash,
+        account: walletAddress,
+        createdAt: new Date().toISOString(),
+          status: networkId === "bitcoin" ? "Broadcast" : "Confirmed",
+        }, ...current].slice(0, 200));
       setRecipient(""); setSendAmount(""); setShowSend(false); setSendAsset(null);
+      setReviewTransfer(false); setFeeEstimate("");
       if (isEvmNetwork) {
         const native = await readProvider.getBalance(session.address);
         const tokenResults = await Promise.allSettled(assets.map(async (asset) => [asset.address.toLowerCase(), formatUnits(await new Contract(asset.address, TOKEN_ABI, readProvider).balanceOf(session.address), asset.decimals)]));
@@ -485,6 +629,24 @@ function App() {
     catch { setError("Clipboard access is unavailable. Select and copy the text manually."); }
   };
 
+  const exportActivity = () => {
+    const rows = [["Date (UTC)", "Network", "Asset", "Amount", "Recipient", "Status", "Transaction hash"]];
+    walletActivity.forEach((entry) => rows.push([entry.createdAt, entry.network, entry.ticker, entry.amount, entry.recipient, entry.status, entry.hash]));
+    const csvCell = (value) => {
+      const text = String(value ?? "");
+      const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+      return `"${safe.replaceAll('"', '""')}"`;
+    };
+    const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "laikosx-wallet-activity.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice("Saved the transfers recorded on this device. This is not a complete tax or wallet statement.");
+  };
+
   if (screen !== "app" || !session) {
     return <AuthScreen
       screen={screen} setScreen={setScreen} hasWallet={hasEncryptedWallet} password={password} setPassword={setPassword}
@@ -493,11 +655,13 @@ function App() {
       startCreateWallet={startCreateWallet} finishCreateWallet={finishCreateWallet} unlockWallet={unlockWallet}
       importWallet={importWallet} connectBrowserWallet={connectBrowserWallet} busy={busy} error={error}
       pendingWallet={pendingWallet} notice={notice} backupConfirmed={backupConfirmed} setBackupConfirmed={setBackupConfirmed}
+      backupChallenge={backupChallenge} backupAnswers={backupAnswers} setBackupAnswers={setBackupAnswers}
     />;
   }
 
   const tradeAvailable = isEvmNetwork && !chain.testnet && Boolean(chain.swapUrl);
-  const openSend = (asset) => { setSendAsset(asset); setShowSend(true); setTxHash(""); setRecipient(""); setSendAmount(""); };
+  const openSend = (asset) => { setSendAsset(asset); setShowSend(true); setTxHash(""); setRecipient(""); setSendAmount(""); setReviewTransfer(false); setFeeEstimate(""); };
+  const walletActivity = activity.filter((entry) => entry.account?.toLowerCase() === walletAddress.toLowerCase()).slice(0, 10);
 
   return <div className="app-shell">
     <header className="topbar">
@@ -540,6 +704,12 @@ function App() {
         <form className="add-token-form" onSubmit={addToken}><label>Token contract address<input value={tokenAddress} onChange={(e) => setTokenAddress(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck="false"/></label><button className="button button-dark" type="submit" disabled={addingToken || !tokenAddress}>{addingToken ? "Checking contract…" : "Add token"}</button></form></> : <p className="panel-copy">This version shows native {chain.ticker} balances and supports receiving and sending {chain.ticker}. Token assets on {chain.name} are not supported yet.</p>}
       </section>
 
+      <section className="panel activity-panel">
+        <div className="panel-heading"><div><p className="eyebrow">ON THIS DEVICE</p><h2>Recent activity</h2></div><div className="activity-actions">{walletActivity.length > 0 && <button className="button button-light" onClick={exportActivity}><Download size={14}/> Export CSV</button>}<span className="external-tag">{walletActivity.length} saved</span></div></div>
+        <p className="panel-copy">LaikosX records transfers you send from this app on this device. It is not a complete wallet history; check the network explorer for the full record.</p>
+        {walletActivity.length ? <div className="activity-list">{walletActivity.map((entry) => <div className="activity-row" key={entry.id}><div className="activity-icon"><ArrowUpRight size={15}/></div><div className="activity-copy"><b>Sent {numeric(entry.amount, 8)} {entry.ticker} <span>{entry.status}</span></b><small>{entry.network} · To {shortAddress(entry.recipient)} · {new Date(entry.createdAt).toLocaleString()}</small></div><a className="text-link" href={`${entry.explorer}/tx/${entry.hash}${entry.networkId === "solana" ? "?cluster=mainnet-beta" : ""}`} target="_blank" rel="noreferrer" aria-label={`View ${entry.ticker} transaction`}><ExternalLink size={14}/></a></div>)}</div> : <p className="empty-activity">No transfers sent from this app on this device yet.</p>}
+      </section>
+
       <section className="lower-grid" id="trade">
         <article className="panel swap-panel">
           <div className="panel-heading"><div><p className="eyebrow">TRADE</p><h2>Swap crypto</h2></div><span className="external-tag">Self-custody</span></div>
@@ -564,7 +734,7 @@ function App() {
         </article>
       </section>
 
-      {showSend && sendAsset && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowSend(false); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="send-title"><button className="modal-close" onClick={() => setShowSend(false)} aria-label="Close"><X size={18}/></button><p className="eyebrow">SEND FROM YOUR WALLET</p><h2 id="send-title">Send {sendAsset.symbol}</h2><p className="subhead">You’ll sign this transfer with your {session.mode === "embedded" ? "LaikosX" : "connected"} wallet.</p><form onSubmit={sendSelectedAsset} className="send-form"><label>Recipient address<input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder={networkId === "bitcoin" ? "bc1…" : networkId === "solana" ? "Solana address" : "0x…"} autoComplete="off" spellCheck="false" required/></label><label>Amount<input value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} placeholder="0.00" inputMode="decimal" required/><span className="input-suffix">{sendAsset.symbol}</span></label><div className="available-row"><span>Available</span>{sendAsset.native ? <span>{numeric(sendAsset.balance, networkId === "bitcoin" ? 8 : networkId === "solana" ? 6 : 5)} {sendAsset.symbol} · leave enough for fees</span> : <button type="button" onClick={() => setSendAmount(sendAsset.balance)}>{numeric(sendAsset.balance, 5)} {sendAsset.symbol} · Max</button>}</div><p className="fine-print">Network fees are paid in {chain.ticker}. Verify the recipient and token contract; blockchain transfers can’t be reversed.</p><button className="button button-dark full-button" type="submit" disabled={busy}>{busy ? "Waiting for wallet…" : "Review and send"}<ArrowUpRight size={16}/></button></form>{txHash && <a className="explorer-link" href={`${chain.explorer}/tx/${txHash}${networkId === "solana" ? "?cluster=mainnet-beta" : ""}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={14}/></a>}</section></div>}
+      {showSend && sendAsset && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) { setShowSend(false); setReviewTransfer(false); } }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="send-title"><button className="modal-close" onClick={() => { setShowSend(false); setReviewTransfer(false); }} aria-label="Close"><X size={18}/></button><p className="eyebrow">{reviewTransfer ? "CHECK BEFORE SENDING" : "SEND FROM YOUR WALLET"}</p><h2 id="send-title">{reviewTransfer ? "Review transfer" : `Send ${sendAsset.symbol}`}</h2><p className="subhead">You’ll sign this transfer with your {session.mode === "embedded" ? "LaikosX" : "connected"} wallet.</p>{reviewTransfer ? <div className="transfer-review"><div><span>Asset and network</span><b>{sendAsset.symbol} on {chain.name}{chain.testnet ? " testnet" : ""}</b></div><div><span>Recipient</span><b className="review-address">{recipient}</b></div><div><span>Amount</span><b>{sendAmount} {sendAsset.symbol}</b></div><div><span>Estimated network fee</span><b>{feeEstimate}</b></div><p className="fine-print">Check the full address, network and fee. Blockchain transfers usually cannot be reversed. This review does not guarantee that the destination address belongs to the intended person.</p><button className="button button-light full-button" onClick={() => { setReviewTransfer(false); setFeeEstimate(""); }} disabled={busy}>Edit transfer</button><button className="button button-dark full-button" onClick={() => sendSelectedAsset({ preventDefault: () => {} })} disabled={busy}>{busy ? "Sending…" : `Confirm and send ${sendAsset.symbol}`}<ArrowUpRight size={16}/></button></div> : <form onSubmit={sendSelectedAsset} className="send-form"><label>Recipient address<input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder={networkId === "bitcoin" ? "bc1…" : networkId === "solana" ? "Solana address" : "0x…"} autoComplete="off" spellCheck="false" required/></label><label>Amount<input value={sendAmount} onChange={(e) => setSendAmount(e.target.value)} placeholder="0.00" inputMode="decimal" required/><span className="input-suffix">{sendAsset.symbol}</span></label><div className="available-row"><span>Available</span>{sendAsset.native ? <span>{numeric(sendAsset.balance, networkId === "bitcoin" ? 8 : networkId === "solana" ? 6 : 5)} {sendAsset.symbol} · leave enough for fees</span> : <button type="button" onClick={() => setSendAmount(sendAsset.balance)}>{numeric(sendAsset.balance, 5)} {sendAsset.symbol} · Max</button>}</div><p className="fine-print">Network fees are paid in {chain.ticker}. You’ll review an estimated fee before LaikosX sends anything.</p><button className="button button-dark full-button" type="submit" disabled={busy}>{busy ? "Estimating fee…" : "Review transfer"}<ArrowUpRight size={16}/></button></form>}{txHash && <a className="explorer-link" href={`${chain.explorer}/tx/${txHash}${networkId === "solana" ? "?cluster=mainnet-beta" : ""}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={14}/></a>}</section></div>}
     </main>
     <footer className="footer"><span>LaikosX · Self-custody for LEY</span><span>Never share your recovery phrase with anyone.</span></footer>
   </div>;
@@ -575,6 +745,7 @@ function AuthScreen(props) {
     screen, setScreen, hasWallet, password, setPassword, confirmPassword, setConfirmPassword, phrase, setPhrase,
     showPassword, setShowPassword, showPhrase, setShowPhrase, startCreateWallet, finishCreateWallet,
     unlockWallet, importWallet, connectBrowserWallet, busy, error, pendingWallet, notice, backupConfirmed, setBackupConfirmed,
+    backupChallenge, backupAnswers, setBackupAnswers,
   } = props;
   const isCreate = screen === "create";
   const isImport = screen === "import";
@@ -582,10 +753,12 @@ function AuthScreen(props) {
   return <div className="auth-shell">
     <header className="auth-header"><a className="brand" href="#home"><img className="brand-mark brand-coin" src={laikosXMark} alt=""/><span>Laikos<span className="brand-x">X</span></span></a><span className="auth-security"><ShieldCheck size={15}/> Self-custody wallet</span></header>
     <main className="auth-content">
-      <div className="auth-intro"><p className="eyebrow">THE LEY WALLET</p><h1>Your crypto.<br/><span>Your keys.</span></h1><p>Use LaikosX to hold LEY, send it, or connect another wallet. Your recovery phrase stays with you.</p><div className="security-points"><div><span><KeyRound size={16}/></span><div><b>You control the keys</b><small>No LaikosX account or custodian.</small></div></div><div><span><LockKeyhole size={16}/></span><div><b>Encrypted on this device</b><small>Your password unlocks this browser’s wallet.</small></div></div></div></div>
+      <div className="auth-intro"><p className="eyebrow">THE LEY WALLET</p><h1>Your crypto.<br/><span>Your keys.</span></h1><p>Use LaikosX to hold LEY, send it, or connect another wallet. Your recovery phrase stays with you.</p><div className="security-points"><div><span><KeyRound size={16}/></span><div><b>You control the keys</b><small>No LaikosX account or custodian.</small></div></div><div><span><LockKeyhole size={16}/></span><div><b>Encrypted on this device</b><small>Mobile uses secure device storage; web saves an encrypted wallet in this browser.</small></div></div></div></div>
       <section className="auth-card">
         {notice && <div className="toast success inline-toast"><Check size={15}/>{notice}</div>}
         {error && <div className="toast danger inline-toast">{error}</div>}
+        {screen === "storage" && <><p className="eyebrow">SECURE STORAGE</p><h2>Preparing this device</h2><p className="form-copy">LaikosX is moving any existing encrypted wallet into the phone’s secure storage. This may take a moment.</p></>}
+        {screen === "storage-error" && <><p className="eyebrow">SECURE STORAGE UNAVAILABLE</p><h2>Your wallet has not been changed</h2><p className="form-copy">LaikosX could not confirm access to the phone’s secure storage. The app has not removed the existing encrypted wallet. Update or reinstall the app only after recovering access to the saved phrase or resolving this storage issue.</p></>}
         {screen === "welcome" && <>
           <p className="eyebrow">GET STARTED</p><h2>Open your wallet</h2><p className="form-copy">Create a new wallet on this device or import one with its recovery phrase.</p>
           <button className="button button-dark full-button" onClick={() => { setScreen("create"); }}><WalletIcon size={17}/> Create a LaikosX wallet</button>
@@ -613,8 +786,9 @@ function AuthScreen(props) {
         {screen === "backup" && pendingWallet && <>
           <button className="back-link" onClick={() => setScreen("create")}>← Back</button><p className="eyebrow">BACK UP YOUR WALLET</p><h2>Write down these words</h2><p className="form-copy">This recovery phrase is the only way to restore the wallet if you lose this device or password. Don’t share it or save it in a screenshot.</p>
           <div className="phrase-grid">{pendingWallet.mnemonic.phrase.split(" ").map((word, index) => <div className="phrase-word" key={`${word}-${index}`}><span>{index + 1}</span><b>{word}</b></div>)}</div>
+          <div className="backup-check-grid">{backupChallenge.map((position, index) => <label className="field-label" key={position}>Confirm word {position + 1}<input value={backupAnswers[index] || ""} onChange={(event) => setBackupAnswers((answers) => answers.map((answer, answerIndex) => answerIndex === index ? event.target.value : answer))} autoComplete="off" spellCheck="false"/></label>)}</div>
           <label className="confirm-backup"><input type="checkbox" checked={backupConfirmed} onChange={(e) => setBackupConfirmed(e.target.checked)}/> I have written the phrase down and stored it somewhere private.</label>
-          <button className="button button-dark full-button" onClick={finishCreateWallet} disabled={busy || !backupConfirmed}>{busy ? "Encrypting wallet…" : "I’ve saved my recovery phrase"}<Check size={16}/></button>
+          <button className="button button-dark full-button" onClick={finishCreateWallet} disabled={busy || !backupConfirmed || backupChallenge.some((position, index) => backupAnswers[index].trim().toLowerCase() !== pendingWallet.mnemonic.phrase.split(" ")[position])}>{busy ? "Encrypting wallet…" : "Confirm backup and create wallet"}<Check size={16}/></button>
           <p className="security-footnote warning-text">Anyone with these words can control the wallet. LaikosX will never ask you to send them.</p>
         </>}
 

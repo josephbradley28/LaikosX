@@ -5,12 +5,14 @@ A browser-based, self-custody multichain wallet for LaikosX. It supports native 
 ## Features
 
 - Create a wallet on this device or import a standard recovery phrase.
-- Encrypt the wallet with a password and keep the encrypted keystore in this browser's local storage.
+- Encrypt the wallet with a password; native Android/iOS builds store the encrypted keystore in device KeyStore/Keychain storage, while the web version uses browser local storage.
 - Connect an existing browser wallet such as MetaMask.
 - Switch among Bitcoin mainnet, Solana mainnet, Ethereum, Sepolia, Base, Polygon, Arbitrum One, Optimism, BNB Smart Chain, and Avalanche C-Chain.
 - Derive a Bitcoin SegWit address (BIP84) and a Solana address from the same recovery phrase used by the EVM wallet.
 - View BTC, SOL, and EVM native coin balances; add ERC-20 tokens by contract address on EVM networks.
 - Send native BTC, SOL, or an EVM coin, and send added ERC-20 tokens on EVM networks.
+- Confirm the recipient, asset, network, amount and estimated network fee on a review screen before sending.
+- View recent sends recorded on this device and export those records as CSV.
 - Embed a non-custodial SwapKit trade panel for supported assets across its enabled networks, including Bitcoin and Solana.
 - Keep the existing Uniswap links as a fallback while the trade widget is not configured.
 
@@ -57,9 +59,9 @@ The current Capacitor bundle identifier is `com.laikosx.wallet`. It is provision
 
 ## Wallet and recovery
 
-The recovery phrase and signing keys are processed in the browser. LaikosX does not send them to a server. For a newly created or imported wallet, the app stores only an encrypted Ethereum keystore in browser local storage; Bitcoin and Solana keys are derived in memory from the decrypted phrase when needed. Unlocking decrypts the keystore for the current session. Lock the wallet when finished, and keep an offline recovery phrase backup. Clearing browser data may remove the encrypted wallet. LaikosX cannot reset the password or recover a missing phrase.
+The recovery phrase and signing keys are processed on the device. LaikosX does not send them to a server. The recovery phrase creates the encrypted wallet keystore; native Android/iOS builds store that encrypted keystore using KeyStore/Keychain-backed secure storage, and the web build stores it in browser local storage. When a native build starts, it moves any old browser-stored keystore into secure storage and checks the saved value before removing the old copy. If that check fails, it leaves the old data untouched and displays an error. Bitcoin and Solana keys are derived in memory from the decrypted phrase when needed. New wallets ask the user to verify two randomly selected recovery words before saving. Lock the wallet when finished and keep an offline recovery phrase backup. LaikosX cannot reset the password or recover a missing phrase.
 
-Anyone with the recovery phrase can control the wallet. Never share it, paste it into messages, or save it in a screenshot. This prototype has not received a security audit; use a separate low-value wallet while reviewing it.
+Anyone with the recovery phrase can control the wallet. Never share it, paste it into messages, or save it in a screenshot. The app and its native secure-storage integration have not received an independent security audit or real-device validation; use a separate low-value wallet while reviewing it. The activity list is local-only and includes only sends recorded by this app on this device, not all incoming/outgoing chain activity or a tax report. Fee previews are estimates and final network fees can differ.
 
 ## Networks and trading
 
