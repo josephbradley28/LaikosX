@@ -1,6 +1,10 @@
 # Laikos (LEY) Token
 
+<p align="center"><img src="wallet-app/assets/ley-coin.png" width="180" alt="Laikos LEY coin face"></p>
+
 Laikos (LEY) has a fixed-supply Ethereum token and a cross-chain design for moving it to supported blockchains.
+
+The coin face above is the official LEY coin image. LaikosX uses a matching app mark made by rotating the green plus into an X. These are artwork assets; adding them does not change token metadata, exchange listings, or deployed contracts.
 
 ## Token details
 
