@@ -343,6 +343,7 @@ function App() {
   useEffect(() => {
     if (session?.mode !== "browser" || !window.ethereum?.on) return undefined;
     const onAccountsChanged = async (accounts) => {
+      setShowSend(false); setSendAsset(null); setReviewTransfer(false); setFeeEstimate("");
       if (!accounts?.length) { setSession(null); setScreen(hasEncryptedWallet ? "unlock" : "welcome"); return; }
       try {
         const provider = new BrowserProvider(window.ethereum);
@@ -352,8 +353,14 @@ function App() {
     };
     const onChainChanged = (hexChainId) => {
       const nextId = Number.parseInt(hexChainId, 16);
+      setShowSend(false); setSendAsset(null); setReviewTransfer(false); setFeeEstimate("");
       if (CHAINS[nextId]) setNetworkId(String(nextId));
-      else setError("This network is not supported yet. Choose one of the networks listed in LaikosX.");
+      else {
+        setSession(null);
+        setNetworkId("1");
+        setScreen(hasEncryptedWallet ? "unlock" : "welcome");
+        setError("Your connected wallet switched to an unsupported network. LaikosX disconnected it to prevent a transfer on the wrong chain.");
+      }
     };
     window.ethereum.on("accountsChanged", onAccountsChanged);
     window.ethereum.on("chainChanged", onChainChanged);
@@ -426,7 +433,6 @@ function App() {
       setBackupConfirmed(false);
       setBackupChallenge([first, second]);
       setBackupAnswers(["", ""]);
-      setPhrase(fresh.mnemonic.phrase);
       setScreen("backup");
     } catch {
       setError("The wallet could not be created in this browser. Please reload and try again.");
@@ -445,6 +451,7 @@ function App() {
       setHasEncryptedWallet(true);
       setSession({ mode: "embedded", wallet: pendingWallet, address: pendingWallet.address });
       setPendingWallet(null); setPhrase(""); setPassword(""); setConfirmPassword(""); setScreen("app");
+      setBackupConfirmed(false); setBackupChallenge([]); setBackupAnswers(["", ""]);
       setNotice(Capacitor.isNativePlatform() ? "Wallet created. Its encrypted keystore is saved in secure device storage." : "Wallet created. Its encrypted keystore is saved in this browser.");
     } catch {
       setError("Could not encrypt and save this wallet. Keep your recovery phrase safe and try again.");
@@ -462,7 +469,8 @@ function App() {
       await saveEncryptedWallet(encrypted);
       setHasEncryptedWallet(true);
       setSession({ mode: "embedded", wallet: imported, address: imported.address });
-      setPassword(""); setPhrase(""); setScreen("app");
+      setPendingWallet(null); setBackupConfirmed(false); setBackupChallenge([]); setBackupAnswers(["", ""]);
+      setPassword(""); setConfirmPassword(""); setPhrase(""); setScreen("app");
       setNotice(Capacitor.isNativePlatform() ? "Wallet imported. Its encrypted keystore is saved in secure device storage." : "Wallet imported and encrypted in this browser.");
     } catch {
       setError("That recovery phrase could not be imported. Check each word and try again.");
@@ -701,7 +709,20 @@ function App() {
   };
 
   const lockWallet = () => {
-    setSession(null); setScreen(hasEncryptedWallet ? "unlock" : "welcome"); clearMessages();
+    setSession(null); setPendingWallet(null); setPhrase(""); setPassword(""); setConfirmPassword("");
+    setBackupConfirmed(false); setBackupChallenge([]); setBackupAnswers(["", ""]);
+    setScreen(hasEncryptedWallet ? "unlock" : "welcome"); clearMessages();
+  };
+
+  const cancelWalletSetup = () => {
+    setPendingWallet(null); setPhrase(""); setPassword(""); setConfirmPassword("");
+    setBackupConfirmed(false); setBackupChallenge([]); setBackupAnswers(["", ""]);
+    setScreen("welcome"); clearMessages();
+  };
+
+  const cancelWalletImport = () => {
+    setPhrase(""); setPassword(""); setShowPhrase(false);
+    setScreen(hasEncryptedWallet ? "unlock" : "welcome"); clearMessages();
   };
 
   const copy = async (value, label) => {
@@ -735,6 +756,7 @@ function App() {
       startCreateWallet={startCreateWallet} finishCreateWallet={finishCreateWallet} unlockWallet={unlockWallet}
       importWallet={importWallet} connectBrowserWallet={connectBrowserWallet} busy={busy} error={error}
       pendingWallet={pendingWallet} notice={notice} backupConfirmed={backupConfirmed} setBackupConfirmed={setBackupConfirmed}
+      cancelWalletSetup={cancelWalletSetup} cancelWalletImport={cancelWalletImport}
       backupChallenge={backupChallenge} backupAnswers={backupAnswers} setBackupAnswers={setBackupAnswers}
     />;
   }
@@ -852,6 +874,7 @@ function AuthScreen(props) {
     screen, setScreen, hasWallet, password, setPassword, confirmPassword, setConfirmPassword, phrase, setPhrase,
     showPassword, setShowPassword, showPhrase, setShowPhrase, startCreateWallet, finishCreateWallet,
     unlockWallet, importWallet, connectBrowserWallet, busy, error, pendingWallet, notice, backupConfirmed, setBackupConfirmed,
+    cancelWalletSetup, cancelWalletImport,
     backupChallenge, backupAnswers, setBackupAnswers,
   } = props;
   const isCreate = screen === "create";
@@ -883,7 +906,7 @@ function AuthScreen(props) {
         </>}
 
         {isCreate && <>
-          <button className="back-link" onClick={() => setScreen("welcome")}>← Back</button><p className="eyebrow">CREATE WALLET</p><h2>Set a wallet password</h2><p className="form-copy">This password encrypts your recovery key on this device. It cannot be reset by LaikosX.</p>
+          <button className="back-link" onClick={cancelWalletSetup}>← Back</button><p className="eyebrow">CREATE WALLET</p><h2>Set a wallet password</h2><p className="form-copy">This password encrypts your recovery key on this device. It cannot be reset by LaikosX.</p>
           <label className="field-label">Password (12 characters minimum)<div className="password-wrap"><input type={showPassword ? "text" : "password"} value={password} onChange={(e) => props.setPassword(e.target.value)} autoComplete="new-password"/><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label="Toggle password visibility">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
           <label className="field-label">Confirm password<input type="password" value={confirmPassword} onChange={(e) => props.setConfirmPassword(e.target.value)} autoComplete="new-password"/></label>
           <button className="button button-dark full-button" onClick={startCreateWallet} disabled={busy}>Create wallet and show recovery phrase <ArrowUpRight size={16}/></button>
@@ -900,7 +923,7 @@ function AuthScreen(props) {
         </>}
 
         {isImport && <>
-          <button className="back-link" onClick={() => setScreen(hasWallet ? "unlock" : "welcome")}>← Back</button><p className="eyebrow">RESTORE WALLET</p><h2>Import recovery phrase</h2><p className="form-copy">Your phrase is processed in this browser and encrypted before it is saved.</p>
+          <button className="back-link" onClick={cancelWalletImport}>← Back</button><p className="eyebrow">RESTORE WALLET</p><h2>Import recovery phrase</h2><p className="form-copy">Your phrase is processed in this browser and encrypted before it is saved.</p>
           <label className="field-label">Recovery phrase<div className="phrase-input-wrap"><textarea className={showPhrase ? "phrase-input" : "phrase-input phrase-hidden"} value={phrase} onChange={(e) => setPhrase(e.target.value)} rows="3" placeholder="Enter your 12 or 24 words" autoComplete="off" spellCheck="false"/><button type="button" onClick={() => setShowPhrase(!showPhrase)} aria-label="Toggle recovery phrase visibility">{showPhrase ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
           <label className="field-label">New wallet password<div className="password-wrap"><input type={showPassword ? "text" : "password"} value={password} onChange={(e) => props.setPassword(e.target.value)} autoComplete="new-password"/><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label="Toggle password visibility">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
           <button className="button button-dark full-button" onClick={importWallet} disabled={busy || !phrase || !password}>{busy ? "Importing…" : "Import and encrypt wallet"}<KeyRound size={16}/></button>
