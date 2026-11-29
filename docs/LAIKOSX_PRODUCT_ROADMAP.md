@@ -9,6 +9,7 @@ This roadmap separates changes made in the project from work that depends on ext
 3. **Transfer review:** send flow estimates the network fee, then shows asset, network, recipient, amount and fee before the user confirms. Estimates are not final quotes; transactions can be irreversible.
 4. **Recent sends and export:** successful sends recorded by this app are kept locally, with explorer links and a CSV export. This is not full chain history or tax reporting.
 5. **Trading readiness:** the app keeps a provider-widget integration point for supported swaps and explains that the owner must configure restricted credentials. It does not claim that every asset has a route, or connect the provider widget to the built-in recovery-phrase wallet.
+6. **Live market watch:** the app displays current Binance spot USDT reference prices, 24-hour movement and volume for a selected group of major assets, refreshes once per minute, and saves a user watchlist on-device. A market action can preselect a supported SwapKit output asset. The displayed exchange price is not the actual swap quote.
 
 ## LEY coin improvements completed in the project
 
@@ -23,6 +24,7 @@ This roadmap separates changes made in the project from work that depends on ext
 - Commission an independent mobile-app and smart-contract security review, then fix and retest every finding.
 - Build and validate signed Android/iOS apps on real devices, including secure storage migration and recovery scenarios.
 - Configure the swap provider, restrict its key to exact domains, and run small test transactions on explicitly enabled routes.
+- Review a commercial market-data license and service terms before public launch; the current Binance feed is a single-exchange reference, not a cross-market aggregated quote.
 - Add reliable, monitored RPC, market-price and chain-history providers with fallback behavior and clear service status.
 - For UK fiat buy/sell or exchange services, obtain legal/compliance review and contract with an appropriately authorized provider. Store distribution also requires publisher accounts, signed builds and review.
 - If cross-chain LEY is desired, complete a separate reviewed deployment plan for every route. Verify live contract addresses, peers and message-security settings publicly. Non-EVM chains require their own implementation.
