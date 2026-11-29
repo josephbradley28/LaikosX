@@ -1,153 +1,31 @@
+# LEY deployment and cross-chain status
 
-# 🚀 Laikos Token Deployment Guide
+This is a status and safety guide. It is not an instruction to deploy LEY or spend funds. The existing Ethereum token is the source asset; do not create a replacement token or another full supply.
 
-## Prerequisites
+## Current project record
 
-### Required Software
-- Node.js 18+ and npm
-- Git
-- Code editor (VS Code recommended)
+The repository records an Ethereum Mainnet LEY address and a Sepolia test deployment in the [token facts page](TOKENOMICS.md). Confirm each address, chain, bytecode, and source in a trusted explorer before using it. The current repository changes do not deploy contracts, configure a live bridge, create liquidity, or list LEY.
 
-### Required Accounts
-- Wallet with private key (MetaMask, etc.)
-- Alchemy account (free tier works)
-- Etherscan API account (free)
+## Cross-chain design in this repository
 
-## Step 1: Environment Setup
+- `contracts/LaikosOFTAdapter.sol` is designed to wrap the existing Ethereum ERC-20 for LayerZero transfers.
+- `contracts/LaikosOFT.sol` is designed as a zero-initial-supply representation for a supported destination EVM network.
+- `scripts/deploy-oft-adapter.js`, `scripts/deploy-universal.js`, and `scripts/configure-oft-peers.js` contain guarded setup paths.
 
-### Clone Repository
-```bash
-git clone https://github.com/your-username/laikos-token
-cd laikos-token
-npm install
-```
+The design still needs a real deployment and security review before any route can be described as live. Every destination is a separate deployment and configuration. Solana is not an EVM network and is not covered by these contracts.
 
-### Configure Environment
-Create `.env` file:
-```bash
-# Wallet Configuration
-PRIVATE_KEY=your_wallet_private_key_without_0x
+## Required review before any mainnet use
 
-# RPC URLs (Alchemy recommended)
-MAINNET_RPC_URL=https://eth-mainnet.g.alchemy.com/v2/YOUR_API_KEY
-SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_API_KEY
+1. Confirm the source token and chain from the explorer and compare the address with the published project record.
+2. Have an independent reviewer inspect the token adapter, destination OFTs, deployment scripts, owner/delegate controls, and recovery plan.
+3. Select the exact LayerZero endpoint and message-security configuration for each chain from the [official LayerZero documentation](https://docs.layerzero.network/v2). Do not copy endpoint or security addresses from old notes.
+4. Test the complete route on testnet, including return transfers, failed messages, retries, decimals, limits, and emergency response.
+5. Use a reviewed multisignature wallet for delegates and peer changes where appropriate; document who can change peers and how changes are approved.
+6. Verify deployed source code and addresses, then publish deployment transactions, security settings, route status, and a contact for incidents.
+7. Obtain legal and compliance advice for the planned service and communications in each market.
 
-# Block Explorer API Keys
-ETHERSCAN_API_KEY=your_etherscan_api_key
-POLYGONSCAN_API_KEY=your_polygonscan_api_key
-BSCSCAN_API_KEY=your_bscscan_api_key
-BASESCAN_API_KEY=your_basescan_api_key
-ARBISCAN_API_KEY=your_arbiscan_api_key
-```
+## Running repository checks
 
-## Step 2: Test Deployment
+Follow the commands in the root [README](../README.md) and the project-specific scripts. Keep private keys and RPC credentials in local environment variables; never put them in source files, screenshots, or Git. Review every network, address, signer, gas amount, and transaction before signing.
 
-### Compile Contracts
-```bash
-npx hardhat compile
-```
-
-### Run Tests
-```bash
-npx hardhat test
-```
-
-### Deploy to Testnet First
-```bash
-# Deploy to Sepolia testnet
-npx hardhat run scripts/deploy.js --network sepolia
-```
-
-## Step 3: Mainnet Deployment
-
-### Pre-deployment Checklist
-- [ ] Tests passing
-- [ ] Environment variables set
-- [ ] Wallet has sufficient ETH (0.05+ ETH recommended)
-- [ ] Contract compiled successfully
-
-### Deploy to Mainnet
-```bash
-npx hardhat run scripts/deploy.js --network mainnet
-```
-
-### Verify Contract
-```bash
-npx hardhat run scripts/verify.js --network mainnet
-```
-
-## Step 4: Multi-Network Deployment
-
-### Available Networks
-```bash
-# Major EVM Networks
-npx hardhat run scripts/deploy.js --network polygon
-npx hardhat run scripts/deploy.js --network bsc
-npx hardhat run scripts/deploy.js --network base
-npx hardhat run scripts/deploy.js --network arbitrum
-npx hardhat run scripts/deploy.js --network avalanche
-```
-
-### Gas Cost Estimates
-- **Ethereum**: 0.02-0.05 ETH
-- **Polygon**: 0.1-0.5 MATIC
-- **BSC**: 0.01-0.03 BNB
-- **Base**: 0.001-0.005 ETH
-- **Arbitrum**: 0.001-0.003 ETH
-
-## Step 5: Post-Deployment
-
-### Verify Deployments
-```bash
-# Check wallet balances
-npx hardhat run scripts/wallet-check.js --network mainnet
-```
-
-### Save Deployment Info
-Record contract addresses in `deployments.json`:
-```json
-{
-  "mainnet": {
-    "address": "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
-    "deployer": "0x...",
-    "blockNumber": 12345678,
-    "timestamp": "2025-01-25T10:00:00Z"
-  }
-}
-```
-
-## Troubleshooting
-
-### Common Issues
-1. **Insufficient Gas**: Increase gas limit in hardhat.config.js
-2. **Network Timeout**: Check RPC URL and network connectivity
-3. **Verification Failed**: Ensure API keys are correct
-
-### Gas Optimization
-- Deploy during low network usage
-- Use gas price tools (ethgasstation.info)
-- Consider L2 networks for lower costs
-
-## Security Best Practices
-
-### Private Key Safety
-- Never commit private keys to repositories
-- Use hardware wallets for mainnet
-- Consider multi-sig for large deployments
-
-### Contract Verification
-- Always verify contracts on block explorers
-- Double-check constructor arguments
-- Review source code before verification
-
-## Next Steps
-
-After successful deployment:
-1. Submit to token registries (CoinGecko, CoinMarketCap)
-2. Create liquidity pools on DEXs
-3. Set up monitoring and analytics
-4. Begin community marketing
-
----
-
-*This guide covers standard ERC20 deployment. For LayerZero universal deployment, see the LayerZero documentation.*
+Do not run the standard ERC-20 deployment script to replace the existing Ethereum token. Do not set the mainnet override simply to bypass a safeguard. Deployment, bridge configuration, exchange onboarding, and liquidity provision are separate actions and require separate decisions.

@@ -1,68 +1,39 @@
-# LaikosX Wallet and Trading Roadmap
+# LaikosX and LEY: work completed and next gates
 
-## Product goal
+This roadmap separates changes made in the project from work that depends on external providers, auditors, legal advice or on-chain operations. A wallet that can display or send an asset does not mean the asset is listed, liquid, bridged, or available to trade everywhere.
 
-Build LaikosX into a polished self-custody wallet with broad crypto swapping. Users keep control of their wallet and approve transactions themselves. Bitcoin, Solana and EVM assets are the first coverage target; additional networks and assets should be enabled only when their wallet support, route quality and recovery experience are clear.
+## App improvements completed in the project
 
-“Most cryptocurrencies” cannot be promised as a fixed list. Assets, chains, liquidity and routes change, and a supported token may not have a usable market at a given time. Measure coverage by working routes and quote quality, not by the number of token names displayed.
+1. **Safer key storage path:** native Android/iOS builds use Keychain/KeyStore-backed secure storage for the encrypted wallet keystore. On first startup, an existing browser-stored keystore is copied and verified before its old copy is removed; on a verification failure the old copy is retained. The web build continues to use browser storage. This is not a security audit or device validation.
+2. **Recovery backup check:** new wallet creation asks the user to verify two randomly selected recovery words before it saves the encrypted wallet.
+3. **Transfer review:** send flow estimates the network fee, then shows asset, network, recipient, amount and fee before the user confirms. Estimates are not final quotes; transactions can be irreversible.
+4. **Recent sends and export:** successful sends recorded by this app are kept locally, with explorer links and a CSV export. This is not full chain history or tax reporting.
+5. **Trading readiness:** the app keeps a provider-widget integration point for supported swaps and explains that the owner must configure restricted credentials. It does not claim that every asset has a route, or connect the provider widget to the built-in recovery-phrase wallet.
 
-## Current step: multi-chain swaps
+## LEY coin improvements completed in the project
 
-The wallet app now has an integration point for the SwapKit widget. The provider advertises a non-custodial widget with quotes, wallet connection, transaction review and status tracking across 30+ networks, including Bitcoin and Solana. The project owner still needs to create the widget, choose the allowed assets and wallets, and restrict the widget key to the app's exact domains before the panel can go live.
+1. **Clear token description:** documentation states that LEY is an ERC-20 token and distinguishes it from the LaikosX app.
+2. **Supply clarity:** documentation records the fixed 8,231,613,070 LEY supply with 18 decimals and explains that the standard contract mints once at deployment. No automatic deflation, staking, dividend, governance vote or asset claim is promised by that contract.
+3. **Cross-chain safety description:** documentation explains the intended lock/mint and burn/release model and states that a bridge route only exists after deployment, peer configuration, security settings and testing. It does not claim Solana or every chain is already supported.
+4. **Utility honesty:** possible uses are described as future ideas unless implemented; no utility is represented as live solely because it appears on a roadmap.
+5. **Market status honesty:** the project does not claim verified liquidity, market makers, exchange listings or Coinbase support without evidence.
 
-The widget connects compatible wallets itself. It does not currently use the recovery phrase held by LaikosX's embedded wallet. That avoids giving an external integration access to the app's in-browser signing keys, while leaving a product gap: the built-in wallet and trade panel are not yet one connected experience. A later native integration should use audited chain-specific signing adapters and explicit per-trade approval, after a threat model and security review.
+## Remaining gates before real funds or public trading
 
-## Prioritized work
-
-### 1. Finish and secure the provider setup
-
-- Create a LaikosX widget and enable Bitcoin, Solana and selected high-liquidity assets first.
-- Restrict widget credentials to production and development domains; do not use an unrestricted key.
-- Configure the brand, fees (if any), available wallets, and allowed chains in the provider dashboard.
-- Confirm quote details show the route, minimum received, price impact, provider and network fees, estimated time, and slippage before a user signs.
-- Add clear pending, completed, refunded and failed states, with a link to the provider's tracking page.
-- Keep unsupported routes visibly unavailable; never imply that every asset can be traded.
-
-### 2. Make the wallet safer and easier to recover
-
-- Commission independent reviews of key derivation, encrypted storage, transaction construction and dependency updates before real funds are recommended.
-- Add hardware-wallet support and standard wallet connections such as WalletConnect where they fit the supported chains.
-- Improve recovery guidance, encrypted backup export, account naming, and warnings before replacing a stored wallet.
-- Add address book, recent recipients, copy-address checks and clearer network labels to reduce misdirected transfers.
-- Simulate or inspect transactions before signing, and warn about unusual approvals, unlimited token allowances and suspicious destination contracts.
-
-### 3. Make balances and activity useful
-
-- Add reliable token discovery and verified token lists instead of relying on unchecked manual contract entry.
-- Add transaction history with confirmations, fees, status, and explorer links across every enabled network.
-- Add portfolio totals in a chosen fiat currency, asset allocation, and optional price alerts.
-- Use reliable, monitored RPC and market-data providers with fallback behavior, rate limits and clear outage messages.
-
-### 4. Add buying and selling with a regulated partner
-
-- Treat card/bank purchases, cash withdrawals and a central order book as a separate product integration from decentralized swaps.
-- Compare providers by countries served, fees, settlement time, identity checks, customer support, asset availability and custody model.
-- Coinbase access requires the appropriate business onboarding and API permissions; a LaikosX wallet integration does not make LEY or another token Coinbase-listed.
-- Before offering the service in the UK, obtain legal and compliance advice on the exact product, promotional pages and partner arrangement. FCA rules cover crypto financial promotions, and in-scope exchange or custody activity may require registration.
-
-### 5. Earn trust before claiming “better”
-
-- Benchmark executed quote quality, all-in cost, route success, completion time and asset coverage against established alternatives.
-- Publish security review results, supported-network status, service uptime and incident response contacts.
-- Add accessible mobile layouts, localization, support workflows and privacy-preserving analytics.
-- Avoid a “better than established exchanges” claim until those measurements and security reviews support it.
-
-## Release gates
-
-1. **Prototype:** widget configured on a development domain, with small test transactions on supported routes.
-2. **Limited beta:** domain-restricted provider credentials, reviewed disclosures, transaction tracking, support and independent security review.
-3. **Public launch:** legal/compliance review for target countries, operational monitoring, incident response, partner agreements, and evidence that the product's security and quote quality meet its stated claims.
-
-No release gate deploys or changes the Laikos token contracts. Token deployment, liquidity creation and centralized exchange listing are separate projects.
+- Commission an independent mobile-app and smart-contract security review, then fix and retest every finding.
+- Build and validate signed Android/iOS apps on real devices, including secure storage migration and recovery scenarios.
+- Configure the swap provider, restrict its key to exact domains, and run small test transactions on explicitly enabled routes.
+- Add reliable, monitored RPC, market-price and chain-history providers with fallback behavior and clear service status.
+- For UK fiat buy/sell or exchange services, obtain legal/compliance review and contract with an appropriately authorized provider. Store distribution also requires publisher accounts, signed builds and review.
+- If cross-chain LEY is desired, complete a separate reviewed deployment plan for every route. Verify live contract addresses, peers and message-security settings publicly. Non-EVM chains require their own implementation.
+- Publish an evidence-backed token distribution, vesting and treasury report; establish real utility and real liquidity before making claims about either.
+- Pursue exchange listings through each exchange's official onboarding. A wallet app or token contract does not create a listing.
 
 ## References
 
-- [SwapKit Widget](https://www.swapkit.dev/swap-widget/) — provider's widget coverage, wallet connections and setup model.
-- [SwapKit API](https://www.swapkit.dev/swap-api/) — quoting, swap construction, status tracking and current provider limits/fees.
-- [FCA: Who needs to register](https://www.fca.org.uk/firms/cryptoassets/who-needs-register) — UK crypto registration scope and financial promotions notes.
-- [Coinbase Developer Platform](https://docs.cdp.coinbase.com/) — Coinbase developer and business onboarding documentation.
+- [OWASP MASVS](https://mas.owasp.org/MASVS/) — mobile security verification areas.
+- [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) — wallet and exchange app review requirements.
+- [Google Play financial features policy](https://support.google.com/googleplay/android-developer/answer/13849271) — financial product declarations and requirements.
+- [FCA: Who needs to register](https://www.fca.org.uk/firms/cryptoassets/who-needs-register) — UK crypto registration scope.
+- [SwapKit Widget](https://www.swapkit.dev/swap-widget/) — provider integration and supported routes.
+- [Coinbase Developer Platform](https://docs.cdp.coinbase.com/) — separate Coinbase developer and business onboarding.
