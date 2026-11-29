@@ -10,13 +10,15 @@ import { Browser } from "@capacitor/browser";
 import { SecureStorage } from "@capnative/capacitor-secure-storage";
 import laikosXMark from "./assets/icon.png";
 import laikosCoin from "./assets/ley-coin.png";
-import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown, Copy, Download, ExternalLink, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck, WalletCards, Wallet as WalletIcon, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown, Copy, Download, ExternalLink, Eye, EyeOff, KeyRound, LockKeyhole, RefreshCw, Search, ShieldCheck, Star, WalletCards, Wallet as WalletIcon, X } from "lucide-react";
 import "./style.css";
 
 const STORAGE_KEY = "laikosx.encrypted-wallet.v1";
 const CUSTOM_ASSETS_KEY = "laikosx.custom-assets.v1";
 const ACTIVITY_KEY = "laikosx.activity.v1";
+const MARKET_WATCHLIST_KEY = "laikosx.market-watchlist.v1";
 const BITCOIN_API = "https://mempool.space/api";
+const MARKET_API = "https://data-api.binance.vision/api/v3/ticker/24hr";
 const SOLANA_RPC = import.meta.env.VITE_SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 const SWAPKIT_WIDGET_ID = import.meta.env.VITE_SWAPKIT_WIDGET_ID || "";
 const SWAPKIT_WIDGET_KEY = import.meta.env.VITE_SWAPKIT_WIDGET_KEY || "";
@@ -68,6 +70,44 @@ const KNOWN_TOKENS = {
   11155111: [{ address: "0x899FF3B027580d439A6789D87f673C2820Fe85Ff", name: "Laikos", symbol: "LEY", decimals: 18, verifiedByProject: true }],
 };
 
+const MARKET_ASSETS = [
+  { id: "bitcoin", name: "Bitcoin", symbol: "BTC", pair: "BTCUSDT", swapAsset: "BTC.BTC" },
+  { id: "ethereum", name: "Ethereum", symbol: "ETH", pair: "ETHUSDT", swapAsset: "ETH.ETH" },
+  { id: "solana", name: "Solana", symbol: "SOL", pair: "SOLUSDT", swapAsset: "SOL.SOL" },
+  { id: "ripple", name: "XRP", symbol: "XRP", pair: "XRPUSDT", swapAsset: "XRP.XRP" },
+  { id: "binancecoin", name: "BNB", symbol: "BNB", pair: "BNBUSDT", swapAsset: "BSC.BNB" },
+  { id: "dogecoin", name: "Dogecoin", symbol: "DOGE", pair: "DOGEUSDT", swapAsset: "DOGE.DOGE" },
+  { id: "cardano", name: "Cardano", symbol: "ADA", pair: "ADAUSDT", swapAsset: "ADA.ADA" },
+  { id: "tron", name: "TRON", symbol: "TRX", pair: "TRXUSDT", swapAsset: "TRON.TRX" },
+  { id: "avalanche-2", name: "Avalanche", symbol: "AVAX", pair: "AVAXUSDT", swapAsset: "AVAX.AVAX" },
+  { id: "bitcoin-cash", name: "Bitcoin Cash", symbol: "BCH", pair: "BCHUSDT", swapAsset: "BCH.BCH" },
+  { id: "litecoin", name: "Litecoin", symbol: "LTC", pair: "LTCUSDT", swapAsset: "LTC.LTC" },
+  { id: "chainlink", name: "Chainlink", symbol: "LINK", pair: "LINKUSDT", swapAsset: "ETH.LINK-0x514910771AF9Ca656af840dff83E8264EcF986CA" },
+  { id: "sui", name: "Sui", symbol: "SUI", pair: "SUIUSDT", swapAsset: "SUI.SUI" },
+  { id: "the-open-network", name: "Toncoin", symbol: "TON", pair: "TONUSDT", swapAsset: "TON.GRAM" },
+  { id: "polkadot", name: "Polkadot", symbol: "DOT", pair: "DOTUSDT", swapAsset: null },
+];
+
+const readMarketWatchlist = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MARKET_WATCHLIST_KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter((id) => MARKET_ASSETS.some((asset) => asset.id === id)) : [];
+  } catch { return []; }
+};
+
+const fetchMarketPrices = async () => {
+  const symbols = MARKET_ASSETS.map((asset) => asset.pair);
+  const response = await fetch(`${MARKET_API}?symbols=${encodeURIComponent(JSON.stringify(symbols))}`);
+  if (!response.ok) throw new Error("Market data request failed.");
+  const tickers = await response.json();
+  if (!Array.isArray(tickers)) throw new Error("Market data response was unexpected.");
+  return Object.fromEntries(tickers.filter((ticker) => ticker && ticker.symbol).map((ticker) => [ticker.symbol, {
+    price: Number(ticker.lastPrice),
+    change24h: Number(ticker.priceChangePercent),
+    volume24h: Number(ticker.quoteVolume),
+  }]));
+};
+
 const NETWORKS = {
   ...CHAINS,
   bitcoin: { id: "bitcoin", family: "bitcoin", name: "Bitcoin", nativeName: "Bitcoin", ticker: "BTC", explorer: "https://mempool.space", testnet: false },
@@ -115,6 +155,12 @@ const numeric = (value, places = 4) => {
   const n = Number(value);
   return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: places }) : "0";
 };
+const usdPrice = (value) => {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "—";
+  return amount.toLocaleString(undefined, { style: "currency", currency: "USD", minimumFractionDigits: amount >= 1 ? 2 : 4, maximumFractionDigits: amount >= 1 ? 2 : 8 });
+};
+const compactUsd = (value) => Number.isFinite(Number(value)) ? new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(Number(value)) : "—";
 const providerFor = (chainId) => new JsonRpcProvider(CHAINS[chainId].rpc, Number(chainId));
 const parseDecimalUnits = (value, decimals, ticker) => {
   if (!/^\d+(\.\d+)?$/.test(value)) throw new Error(`Enter a valid ${ticker} amount.`);
@@ -157,6 +203,40 @@ function App() {
   const [addingToken, setAddingToken] = useState(false);
   const [swapWidgetReady, setSwapWidgetReady] = useState(false);
   const [activity, setActivity] = useState(readActivity);
+  const [marketPrices, setMarketPrices] = useState({});
+  const [marketUpdatedAt, setMarketUpdatedAt] = useState(null);
+  const [marketError, setMarketError] = useState("");
+  const [marketLoading, setMarketLoading] = useState(true);
+  const [marketRefreshKey, setMarketRefreshKey] = useState(0);
+  const [marketSearch, setMarketSearch] = useState("");
+  const [marketTab, setMarketTab] = useState("all");
+  const [marketWatchlist, setMarketWatchlist] = useState(readMarketWatchlist);
+  const [marketTradeAsset, setMarketTradeAsset] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async () => {
+      setMarketLoading(true);
+      try {
+        const latest = await fetchMarketPrices();
+        if (cancelled) return;
+        setMarketPrices(latest);
+        setMarketUpdatedAt(new Date());
+        setMarketError("");
+      } catch {
+        if (!cancelled) setMarketError("Live market data is temporarily unavailable. Check your connection or refresh in a moment.");
+      } finally {
+        if (!cancelled) setMarketLoading(false);
+      }
+    };
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [marketRefreshKey]);
+
+  useEffect(() => {
+    localStorage.setItem(MARKET_WATCHLIST_KEY, JSON.stringify(marketWatchlist));
+  }, [marketWatchlist]);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return undefined;
@@ -662,11 +742,16 @@ function App() {
   const tradeAvailable = isEvmNetwork && !chain.testnet && Boolean(chain.swapUrl);
   const openSend = (asset) => { setSendAsset(asset); setShowSend(true); setTxHash(""); setRecipient(""); setSendAmount(""); setReviewTransfer(false); setFeeEstimate(""); };
   const walletActivity = activity.filter((entry) => entry.account?.toLowerCase() === walletAddress.toLowerCase()).slice(0, 10);
+  const visibleMarkets = MARKET_ASSETS.filter((asset) => (marketTab !== "watchlist" || marketWatchlist.includes(asset.id)) && `${asset.name} ${asset.symbol}`.toLowerCase().includes(marketSearch.trim().toLowerCase()));
+  const chooseMarketAsset = (asset) => {
+    setMarketTradeAsset(asset);
+    document.getElementById("trade")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#home" aria-label="LaikosX home"><img className="brand-mark brand-coin" src={laikosXMark} alt=""/><span>Laikos<span className="brand-x">X</span></span></a>
-      <nav className="topnav"><a className="active" href="#wallet">Wallet</a><a href="#trade">Trade</a></nav>
+      <nav className="topnav"><a className="active" href="#wallet">Wallet</a><a href="#markets">Markets</a><a href="#trade">Trade</a></nav>
       <div className="top-actions">
         <label className="network-select"><span className="network-dot"/><select aria-label="Network" value={networkId} onChange={(e) => switchChain(e.target.value)}>{[NETWORKS.bitcoin, NETWORKS.solana, ...Object.values(CHAINS)].map((network) => <option key={network.id} value={network.id}>{network.name}{network.testnet ? " testnet" : ""}</option>)}</select><ChevronDown size={14}/></label>
         <button className="account-pill" onClick={() => copy(walletAddress, "Wallet address")} title="Copy wallet address"><span className="avatar">{walletAddress.slice(0, 2).toUpperCase()}</span><span>{shortAddress(walletAddress)}</span><Copy size={14}/></button>
@@ -680,6 +765,28 @@ function App() {
       {error && <div className="toast danger"><span>{error}</span><button onClick={() => setError("")} aria-label="Dismiss"><X size={15}/></button></div>}
 
       <section className="welcome-row"><div><p className="eyebrow">YOUR SELF-CUSTODY WALLET</p><h1>Good to see you.</h1><p className="subhead">Your assets on {chain.name} are in one place. You control this wallet.</p></div><div className="mode-badge"><span className="mode-dot"/> {session.mode === "embedded" ? "LaikosX wallet" : "Connected wallet"}</div></section>
+
+      <section className="panel market-panel" id="markets">
+        <div className="panel-heading market-heading"><div><p className="eyebrow">WATCH THE MARKET</p><h2>Live crypto markets</h2><p className="panel-copy">Prices and 24-hour movement for popular coins. Market data is from Binance spot USDT pairs and refreshes every minute.</p></div><button className="button button-light market-refresh" onClick={() => setMarketRefreshKey((value) => value + 1)} disabled={marketLoading} aria-label="Refresh market prices"><RefreshCw size={15}/> Refresh</button></div>
+        <div className="market-toolbar"><div className="market-tabs"><button className={marketTab === "all" ? "selected" : ""} onClick={() => setMarketTab("all")}>Markets</button><button className={marketTab === "watchlist" ? "selected" : ""} onClick={() => setMarketTab("watchlist")}>Watchlist <span>{marketWatchlist.length}</span></button></div><label className="market-search"><Search size={15}/><input value={marketSearch} onChange={(event) => setMarketSearch(event.target.value)} placeholder="Search name or ticker" aria-label="Search markets"/></label></div>
+        {marketError && <p className="market-error" role="status">{marketError}{marketUpdatedAt && <> Last successful update: {marketUpdatedAt.toLocaleTimeString()}.</>}</p>}
+        <div className="market-table" role="table" aria-label="Live cryptocurrency market prices">
+          <div className="market-table-head" role="row"><span role="columnheader">Asset</span><span role="columnheader">Price (USD)</span><span role="columnheader">24h</span><span role="columnheader">24h volume</span><span role="columnheader">Action</span></div>
+          {visibleMarkets.map((asset) => {
+            const ticker = marketPrices[asset.pair];
+            const watched = marketWatchlist.includes(asset.id);
+            return <div className="market-row" role="row" key={asset.id}>
+              <div className="market-asset" role="cell"><button className={`watch-toggle${watched ? " is-watched" : ""}`} onClick={() => setMarketWatchlist((current) => watched ? current.filter((id) => id !== asset.id) : [...current, asset.id])} aria-label={`${watched ? "Remove from" : "Add to"} watchlist: ${asset.name}`} title={watched ? "Remove from watchlist" : "Add to watchlist"}><Star size={16} fill={watched ? "currentColor" : "none"}/></button><span className="market-symbol">{asset.symbol.slice(0, 1)}</span><span><b>{asset.name}</b><small>{asset.symbol}</small></span></div>
+              <span className="market-price" role="cell">{ticker ? usdPrice(ticker.price) : marketLoading ? "Loading…" : "Unavailable"}</span>
+              <span className={`market-change${ticker?.change24h < 0 ? " is-down" : ticker ? " is-up" : ""}`} role="cell">{ticker ? `${ticker.change24h > 0 ? "+" : ""}${numeric(ticker.change24h, 2)}%` : "—"}</span>
+              <span className="market-volume" role="cell">{ticker ? compactUsd(ticker.volume24h) : "—"}</span>
+              <span className="market-action" role="cell">{asset.swapAsset ? <button className="button button-light" onClick={() => chooseMarketAsset(asset)}>Buy / swap</button> : <span className="market-route-unavailable">Route not configured</span>}</span>
+            </div>;
+          })}
+          {!visibleMarkets.length && <p className="empty-activity">{marketTab === "watchlist" && !marketWatchlist.length ? "Add coins with the star to build your watchlist." : "No markets match that search."}</p>}
+        </div>
+        <div className="market-foot"><span>{marketUpdatedAt ? `Updated ${marketUpdatedAt.toLocaleTimeString()}` : marketLoading ? "Loading market prices…" : "No market update yet"}</span><span>Binance spot prices are reference data; swap quotes and final execution prices can differ.</span></div>
+      </section>
 
       <section className={`balance-grid${leyToken ? "" : " single-balance"}`}>
         {leyToken && <article className="balance-card primary-balance">
@@ -712,18 +819,18 @@ function App() {
 
       <section className="lower-grid" id="trade">
         <article className="panel swap-panel">
-          <div className="panel-heading"><div><p className="eyebrow">TRADE</p><h2>Swap crypto</h2></div><span className="external-tag">Self-custody</span></div>
-          <p className="panel-copy">Trade supported assets across Bitcoin, Solana and many other networks. A swap provider supplies routes; you connect a compatible wallet and approve each transaction yourself.</p>
+          <div className="panel-heading"><div><p className="eyebrow">TRADE</p><h2>{marketTradeAsset ? `Swap for ${marketTradeAsset.symbol}` : "Swap crypto"}</h2></div><span className="external-tag">Self-custody</span></div>
+          <p className="panel-copy">{marketTradeAsset ? `The widget is set to receive ${marketTradeAsset.name} if that route is available. Select what you will swap from, connect a compatible wallet, and review the quote before approving.` : "Trade supported assets across Bitcoin, Solana and many other networks. A swap provider supplies routes; you connect a compatible wallet and approve each transaction yourself."}</p>
           {swapWidgetConfigured ? <div className={`swapkit-widget-wrap${swapWidgetReady ? " is-ready" : ""}`}>
             {!swapWidgetReady && <div className="swapkit-loading" role="status">Loading swap service…</div>}
-            <swapkit-widget widget-id={SWAPKIT_WIDGET_ID} widget-key={SWAPKIT_WIDGET_KEY}></swapkit-widget>
+            <swapkit-widget widget-id={SWAPKIT_WIDGET_ID} widget-key={SWAPKIT_WIDGET_KEY} output-asset={marketTradeAsset?.swapAsset || undefined}></swapkit-widget>
           </div> : <div className="swapkit-setup">
             <p className="setup-title">Swap service setup needed</p>
-            <p>LaikosX is ready for a SwapKit-powered trade panel. Create a widget in SwapKit, enable the chains and wallets you want, and add its domain-restricted Widget ID and key to the app settings.</p>
+            <p>LaikosX is ready for a SwapKit-powered trade panel. Create a widget in SwapKit, enable the chains and wallets you want, and add its domain-restricted Widget ID and key to the app settings. A market price is not a buy quote; swaps appear only when the provider has a route and liquidity.</p>
             <a className="button button-dark full-button" href="https://dashboard.swapkit.dev" target="_blank" rel="noreferrer">Set up swap widget <ArrowUpRightFromSquare size={15}/></a>
             {tradeAvailable && <a className="button button-light full-button" href={chain.swapUrl} target="_blank" rel="noreferrer">Open Uniswap on {chain.name} <ArrowUpRightFromSquare size={15}/></a>}
           </div>}
-          <p className="fine-print">Supported coins, routes and liquidity vary. Review the asset, route, fees, slippage and destination address before signing. The swap provider is an external service; LaikosX does not guarantee trade availability or price.</p>
+          <p className="fine-print">This currently swaps crypto you already hold; card or bank purchases are not enabled. The provider widget connects a compatible wallet separately and does not automatically use the recovery-phrase wallet in LaikosX. Supported coins, routes and liquidity vary. Review fees, slippage, route and destination before signing.</p>
         </article>
 
         <article className="panel account-panel">
