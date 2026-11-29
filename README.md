@@ -99,6 +99,7 @@ This is an early, unaudited wallet prototype. Do not use it to store significant
 - test/: contract test suite
 - laikos-expansion/: multi-chain project materials
 - docs/: project documentation
+- docs/PROJECT_SECURITY_REVIEW.md: manual project security review and remaining release gates
 
 ## License
 
