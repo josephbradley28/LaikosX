@@ -1,0 +1,9 @@
+# Alchemy credential replacement and revocation
+
+Use this procedure with the repository owner and an Alchemy team admin. Record app details, request evidence, secret references, and the cutover window privately. The owner approves any credential or account changes.
+
+1. Inventory live consumers, including deployment and monitoring jobs, CI secrets, local RPC configuration, and deployed web or mobile builds. For each consumer, record the owner, expected networks, secret binding, rollout method, health check, and fallback.
+2. Preserve the available request and activity records before making changes. Compare usage and errors with known release, polling, and job activity. Check planned network retirements when deciding which networks a replacement needs. [Alchemy Request Logs](https://www.alchemy.com/docs/alchemy-request-logs)
+3. If the current plan permits an owner-approved parallel replacement, restrict it to the networks and approved origins or egress addresses each consumer needs. Store the replacement in the approved secret manager, canary one consumer, and roll through the remaining confirmed consumers. Keep existing billing limits in effect. If a parallel replacement is unavailable, arrange an in-place rotation with operators ready to update their bindings. Alchemy says the old key stops working within two minutes. [Alchemy rotation guide](https://www.alchemy.com/docs/how-to-rotate-api-keys)
+4. Verify the cutover using read-only RPC and service telemetry. Check for authentication failures, rate limits, stale data, and missed scheduled jobs. Pause a failed rollout or use an approved restricted fallback. Treat the old key as unsafe for rollback.
+5. With owner approval, have the admin revoke the old credential or rotate it to an unused secret where revocation is unavailable. Verify the activity record, remove old bindings, and monitor service health and usage. Handle any repository history cleanup as a separate coordinated task.
