@@ -1,0 +1,17 @@
+mcp_oauth_credentials_store = "keyring"
+
+[mcp_servers.alchemy]
+url = "https://mcp.alchemy.com/mcp"
+enabled_tools = [
+  "ping",
+  "list_teams",
+  "select_team",
+  "list_apps",
+  "select_app",
+  "get_usage_summary",
+  "get_usage_time_series",
+  "list_chains",
+  "ethChainId",
+  "ethGetCode",
+  "getTokenMetadata",
+]

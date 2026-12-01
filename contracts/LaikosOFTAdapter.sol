@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 import { OFTAdapter } from "@layerzerolabs/oft-evm/contracts/OFTAdapter.sol";
 
 /**
@@ -14,5 +15,5 @@ contract LaikosOFTAdapter is OFTAdapter {
         address laikosToken,
         address lzEndpoint,
         address delegate
-    ) OFTAdapter(laikosToken, lzEndpoint, delegate) {}
+    ) OFTAdapter(laikosToken, lzEndpoint, delegate) Ownable(delegate) {}
 }
