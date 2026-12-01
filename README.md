@@ -36,11 +36,13 @@ This supports EVM chains that LayerZero currently supports after each is individ
 
 Requirements: Node.js 18 or later and npm.
 
-1. Run npm install.
+1. Run `npm ci` from the repository root.
 2. Copy .env.example to .env.
 3. Add only the RPC URLs and keys needed for your work.
 
 Keep .env out of Git. Never commit private keys or RPC credentials. Revoke or rotate any provider credential that was previously exposed in project history.
+
+See the [Alchemy integration guide](docs/ALCHEMY_INTEGRATION.md) for Codex setup, credential cutover, and the ZetaChain dependency check.
 
 ## Compile and inspect
 
