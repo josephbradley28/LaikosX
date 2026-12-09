@@ -1,5 +1,5 @@
 
-# Liquidity Pool Setup Guide for Laikos (LEY)
+# Liquidity Pool Setup Guide for Ley Koin (LEY)
 
 ## 🏊 Supported DEXs
 

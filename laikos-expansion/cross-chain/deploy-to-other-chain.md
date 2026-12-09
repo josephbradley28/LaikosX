@@ -1,5 +1,7 @@
 
-# Laikos (LEY) Cross-Chain Deployment Guide
+# Ley Koin (LEY) Cross-Chain Deployment Guide
+
+Legacy planning material. Use the [current deployment guide](../../docs/DEPLOYMENT_GUIDE.md) to assess any new route. The existing Ethereum token is the source supply.
 
 ## 🌐 Supported Networks
 
@@ -62,7 +64,7 @@ POLYGONSCAN_API_KEY=your_polygonscan_key
 
 Contract addresses will be different on each network due to different nonce/creation contexts.
 
-- **Ethereum:** `0x52851D79078e8C4afAE103A9464f8CF9FcF638dE`
+- **Ethereum:** `0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d`
 - **BSC:** TBD after deployment
 - **Polygon:** TBD after deployment
 

@@ -1,5 +1,5 @@
 
-# Snapshot Governance Setup for Laikos (LEY)
+# Snapshot Governance Setup for Ley Koin (LEY)
 
 ## 🗳️ What is Snapshot?
 
@@ -37,7 +37,7 @@ Snapshot is a decentralized voting platform that allows token holders to partici
 ### Space Settings
 ```json
 {
-  "name": "Laikos Governance",
+  "name": "Ley Koin Governance",
   "network": "1",
   "symbol": "LEY",
   "skin": "laikos",
@@ -52,7 +52,7 @@ Snapshot is a decentralized voting platform that allows token holders to partici
       "name": "erc20-balance-of",
       "network": "1", 
       "params": {
-        "address": "0x52851D79078e8C4afAE103A9464f8CF9FcF638dE",
+        "address": "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
         "symbol": "LEY",
         "decimals": 18
       }

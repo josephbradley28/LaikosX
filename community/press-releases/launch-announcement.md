@@ -1,20 +1,20 @@
 
-# 🌍 Laikos (LEY) Token Launches on Ethereum Mainnet: The First Token to Represent Every Person on Earth
+# Ley Koin (LEY) on Ethereum Mainnet
 
-**FOR IMMEDIATE RELEASE**
+**Draft project announcement**
 
 *January 25, 2025 - Global*
 
-## Revolutionary Multi-Chain Token Debuts with Population-Based Supply
+## Fixed-supply Ethereum token
 
-**Laikos (LEY)**, a groundbreaking multi-chain cryptocurrency, officially launched on Ethereum mainnet today, introducing the first token designed to represent every person on Earth with its unique supply of 8,231,613,070 tokens.
+**Ley Koin (LEY)** is the public name for the Ethereum ERC-20 whose on-chain name is Laikos. Its initial supply was 8,231,613,070 LEY.
 
 ### Key Launch Highlights
 
 - **Contract Address**: `0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d`
 - **Total Supply**: 8,231,613,070 LEY (representing global population)
-- **Multi-Chain Ready**: Configured for 30+ blockchain networks
-- **Technology**: ERC20 standard with LayerZero cross-chain capabilities
+- **Expansion**: LayerZero adapter and destination OFT designs are in the repository
+- **Technology**: Ethereum ERC-20
 
 ### Innovative Tokenomics
 
@@ -27,20 +27,20 @@ Unlike traditional cryptocurrencies with arbitrary supply numbers, Laikos bases 
 Built on battle-tested OpenZeppelin contracts, Laikos features:
 
 - **Fixed Supply Economics**: No inflation or token minting capabilities
-- **Multi-Chain Architecture**: Deployments across major blockchain networks
-- **LayerZero Integration**: Universal cross-chain functionality
-- **Security First**: Comprehensive testing and verification procedures
+- **Multi-Chain Architecture**: Proposed transfers from the Ethereum source token
+- **LayerZero Integration**: Deployment and route verification pending
+- **Security Review**: Independent review is a release gate
 
 ### Market Positioning
 
 Laikos enters the cryptocurrency market with several competitive advantages:
 
 1. **Meaningful Supply**: Population-based tokenomics create natural scarcity
-2. **Global Accessibility**: Multi-chain deployment ensures broad accessibility
-3. **Community Governance**: Decentralized decision-making framework
+2. **Global Accessibility**: Additional networks are a future possibility
+3. **Community Governance**: Governance is a project proposal
 4. **Real-World Utility**: Designed for practical cross-chain applications
 
-### Deployment Roadmap
+### Historical roadmap proposals
 
 **Phase 1 (Q2 2025)**: Major network deployments
 - Polygon, BSC, Base, Arbitrum, Avalanche
@@ -59,24 +59,25 @@ The project has prepared comprehensive submissions for major cryptocurrency data
 - DEX token list integrations
 - Wallet provider custom token guides
 
-### About Laikos
+### About Ley Koin
 
-Laikos (LEY) is a community-driven, multi-chain cryptocurrency project focused on creating meaningful connections between blockchain technology and global humanity. With its population-based supply and innovative cross-chain architecture, Laikos aims to become the standard for global value transfer and community governance.
+Ley Koin (LEY) is a community-driven Ethereum token project focused on creating meaningful connections between blockchain technology and global humanity. With its population-based supply and innovative cross-chain architecture, Laikos aims to become the standard for global value transfer and community governance.
 
 ### Technical Specifications
 
-- **Name**: Laikos
+- **Public name**: Ley Koin
+- **Deployed ERC-20 name**: Laikos
 - **Symbol**: LEY  
 - **Standard**: ERC20
 - **Decimals**: 18
 - **Supply**: 8,231,613,070 (Fixed)
-- **Networks**: Ethereum + 30 additional chains
+- **Networks**: Ethereum Mainnet and Sepolia for testing
 
 ### Media Resources
 
 - **Website**: https://laikos.world
 - **Documentation**: https://docs.laikos.world
-- **GitHub**: https://github.com/laikos-project/laikos-token
+- **GitHub**: https://github.com/josephbradley28/LaikosX
 - **Logo Package**: Available upon request
 
 ### Contact Information

@@ -39,7 +39,7 @@ async function main() {
   if (code === "0x") throw new Error("No contract code exists at LEY_TOKEN_ADDRESS on the selected network.");
   const [name, symbol, decimals] = await Promise.all([token.name(), token.symbol(), token.decimals()]);
   if (name !== "Laikos" || symbol !== "LEY" || Number(decimals) !== 18) {
-    throw new Error("The selected contract does not identify as the expected Laikos (LEY) token with 18 decimals.");
+    throw new Error("The selected contract does not identify as the expected Ley Koin contract (on-chain Laikos, ticker LEY, 18 decimals).");
   }
 
   const balance = await token.balanceOf(sender.address);

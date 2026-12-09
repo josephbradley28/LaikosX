@@ -1,7 +1,7 @@
 {
   "name": "laikosx",
   "version": "1.0.0",
-  "description": "Laikos (LEY) token contracts and deployment tooling",
+  "description": "Ley Koin (LEY) token contracts and deployment tooling",
   "main": "index.js",
   "scripts": {
     "compile": "npx hardhat compile",
@@ -40,5 +40,8 @@
     "ts-node": "10.9.2",
     "typechain": "8.3.2",
     "typescript": "7.0.2"
+  },
+  "overrides": {
+    "ws@^8": "8.23.2"
   }
 }

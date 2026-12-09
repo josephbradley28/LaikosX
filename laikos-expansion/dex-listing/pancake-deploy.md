@@ -1,5 +1,5 @@
 
-# PancakeSwap Listing Guide for Laikos (LEY)
+# PancakeSwap Listing Guide for Ley Koin (LEY)
 
 ## 🥞 PancakeSwap Integration Steps
 
@@ -44,7 +44,7 @@ npx hardhat run laikos-expansion/dex-listing/pancake-liquidity.js --network bsc
 
 ```json
 {
-  "name": "Laikos",
+  "name": "Ley Koin",
   "symbol": "LEY", 
   "address": "0x[BSC_CONTRACT_ADDRESS]",
   "chainId": 56,

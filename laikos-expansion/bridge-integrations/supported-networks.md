@@ -1,12 +1,14 @@
 
-# Laikos (LEY) Supported Networks & Bridges
+# Ley Koin (LEY) Supported Networks & Bridges
+
+The Ethereum address is the source token. Sepolia is a test deployment. Other chains and bridge routes below are planning material. Check the deployment guide before using a route.
 
 ## 🌐 Current Network Status
 
 ### ✅ Live Networks
 | Network | Contract Address | Status | Explorer |
 |---------|------------------|---------|----------|
-| Ethereum Mainnet | `0x52851D79078e8C4afAE103A9464f8CF9FcF638dE` | 🚀 Ready | [Etherscan](https://etherscan.io/token/0x52851D79078e8C4afAE103A9464f8CF9FcF638dE) |
+| Ethereum Mainnet | `0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d` | 🚀 Ready | [Etherscan](https://etherscan.io/token/0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d) |
 | Sepolia Testnet | `0x899FF3B027580d439A6789D87f673C2820Fe85Ff` | ✅ Deployed | [Sepolia Scan](https://sepolia.etherscan.io/token/0x899FF3B027580d439A6789D87f673C2820Fe85Ff) |
 
 ### 🔄 Planned Networks

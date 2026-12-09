@@ -1,4 +1,4 @@
-# Laikos (LEY) and LaikosX project review
+# Ley Koin (LEY) and LaikosX project review
 
 Review date: 29 November 2026
 

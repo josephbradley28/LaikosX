@@ -37,5 +37,11 @@
     "@capacitor/cli": "^8.6.3",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.5"
+  },
+  "overrides": {
+    "ws@^8": "8.23.2",
+    "jayson": {
+      "uuid": "11.1.1"
+    }
   }
 }

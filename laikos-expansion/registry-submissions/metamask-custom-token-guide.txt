@@ -1,10 +1,12 @@
 
-# Adding Laikos (LEY) to MetaMask
+# Adding Ley Koin (LEY) to MetaMask
+
+MetaMask may show the deployed ERC-20 name Laikos. Match the network and contract address before importing.
 
 ## 🦊 Automatic Addition (Recommended)
 
 Visit your deployed contract on Etherscan and click "Add to MetaMask" button:
-- https://etherscan.io/token/0x52851D79078e8C4afAE103A9464f8CF9FcF638dE
+- https://etherscan.io/token/0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d
 
 ## 🔧 Manual Addition Steps
 
@@ -13,7 +15,7 @@ Visit your deployed contract on Etherscan and click "Add to MetaMask" button:
 2. Click "Import Tokens" 
 3. Select "Custom Token"
 4. Enter details:
-   - **Token Contract Address:** 0x52851D79078e8C4afAE103A9464f8CF9FcF638dE
+   - **Token Contract Address:** 0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d
    - **Token Symbol:** LEY
    - **Decimals:** 18
 
@@ -51,19 +53,17 @@ After adding the token:
 1. Check token balance displays correctly
 2. Verify token symbol shows as "LEY"
 3. Confirm 18 decimal places
-4. Test sending small amount to verify functionality
 
 ## 🚨 Security Notes
 
 - Always verify contract address on official block explorer
 - Never enter private keys on unofficial websites
 - Double-check network before adding tokens
-- Start with small test transactions
 
 ## 🌐 Network-Specific Contract Addresses
 
 ### Current Deployments:
-- **Ethereum Mainnet:** 0x52851D79078e8C4afAE103A9464f8CF9FcF638dE
+- **Ethereum Mainnet:** 0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d
 - **Sepolia Testnet:** 0x899FF3B027580d439A6789D87f673C2820Fe85Ff
 
 ### Planned Deployments:

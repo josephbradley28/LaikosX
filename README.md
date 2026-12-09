@@ -1,14 +1,15 @@
-# Laikos (LEY) Token
+# Ley Koin (LEY)
 
-<p align="center"><img src="wallet-app/assets/ley-coin.png" width="180" alt="Laikos LEY coin face"></p>
+<p align="center"><img src="wallet-app/assets/ley-coin.png" width="180" alt="Ley Koin artwork"></p>
 
-Laikos (LEY) has a fixed-supply Ethereum token and a cross-chain design for moving it to supported blockchains.
+Ley Koin (LEY) is the public name for the existing fixed-supply Ethereum token. LaikosX is the wallet app.
 
-The coin face above is the official LEY coin image. LaikosX uses a matching app mark made by rotating the green plus into an X. These are artwork assets; adding them does not change token metadata, exchange listings, or deployed contracts.
+The image above is the official Ley Koin artwork. LaikosX uses a matching app mark made by rotating the green plus into an X. These are artwork assets; adding them does not change token metadata, exchange listings, or deployed contracts.
 
 ## Token details
 
-- Name: Laikos
+- Public name: Ley Koin
+- Deployed ERC-20 name: Laikos
 - Symbol: LEY
 - Fixed supply: 8,231,613,070 tokens, with 18 decimals
 - Existing Ethereum token: contracts/Laikos.sol
@@ -97,7 +98,7 @@ This is an early, unaudited wallet prototype. Do not use it to store significant
 
 - contracts/: ERC20, adapter, and destination OFT
 - scripts/: deployment, peer configuration, verification, and wallet utilities
-- wallet-app/: self-custody LEY wallet interface
+- wallet-app/: LaikosX self-custody wallet for Ley Koin and other supported assets
 - test/: contract test suite
 - laikos-expansion/: multi-chain project materials
 - docs/: project documentation
