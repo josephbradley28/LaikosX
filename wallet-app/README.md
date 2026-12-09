@@ -31,7 +31,7 @@ Open the local URL Vite prints in a browser. For production assets, run `npm run
 
 LaikosX is configured to package the web app as a native Android or iOS app with Capacitor. This is a build setup, not a store submission: a signed installable app still needs to be built and tested in the platform tools, and the store accounts and licensing requirements in [`../docs/MOBILE_RELEASE_READINESS.md`](../docs/MOBILE_RELEASE_READINESS.md) must be met.
 
-The supplied image remains the LEY coin face at `assets/ley-coin.png`. LaikosX uses a related app mark at `assets/icon.png`, made by rotating the green plus 45 degrees into an X. The app mark is also used for its browser shortcut and Capacitor icon source.
+The Ley Koin artwork is at `assets/ley-coin.png`. LaikosX uses a related app mark at `assets/icon.png`, made by rotating the green plus 45 degrees into an X. The app mark is also used for its browser shortcut and Capacitor icon source.
 
 For Android, install Android Studio and its SDK, then run:
 
@@ -67,7 +67,7 @@ Anyone with the recovery phrase can control the wallet. Never share it, paste it
 
 ## Networks and trading
 
-The app reads the existing LEY contract on Ethereum and Sepolia. Other EVM networks show LEY only if the user imports a token contract there. Token imports are not verified: anyone can create a token with a familiar name or symbol, so compare the contract address with a trusted project source before adding, sending, or trading it. The wallet balance and send screens cover native BTC and SOL plus EVM assets. The Markets screen reads a selected list of Binance spot pairs and refreshes them every 60 seconds; these are Binance reference prices, not a price available from every exchange or a guaranteed execution price. The local watchlist stays on the device. The embedded trade panel can offer BTC, SOL, EVM and other supported assets after it is configured. Market actions can preselect a SwapKit output asset, but available assets, routes and liquidity depend on the provider and can change. Cross-chain swaps are routed through the provider when supported; LaikosX does not hold swap funds.
+The app displays Ley Koin (LEY) on Ethereum and Sepolia. The deployed ERC-20 contracts report the name Laikos. Other EVM networks show LEY only if the user imports a token contract there. Token imports are not verified: anyone can create a token with a familiar name or symbol, so compare the contract address with a trusted project source before adding, sending, or trading it. The wallet balance and send screens cover native BTC and SOL plus EVM assets. The Markets screen reads a selected list of Binance spot pairs and refreshes them every 60 seconds; these are Binance reference prices, not a price available from every exchange or a guaranteed execution price. The local watchlist stays on the device. The embedded trade panel can offer BTC, SOL, EVM and other supported assets after it is configured. Market actions can preselect a SwapKit output asset, but available assets, routes and liquidity depend on the provider and can change. Cross-chain swaps are routed through the provider when supported; LaikosX does not hold swap funds.
 
 Built-in RPC endpoints and Bitcoin's public mempool.space API may be unavailable or rate limited. Optional RPC overrides can be provided at build time with `VITE_ETHEREUM_RPC_URL`, `VITE_SEPOLIA_RPC_URL`, and `VITE_SOLANA_RPC_URL`; a key embedded in a browser app is visible to users, so use only public endpoints or keys restricted for public use.
 

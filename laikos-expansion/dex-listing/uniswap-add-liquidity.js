@@ -8,13 +8,19 @@ const UNISWAP_V3_POSITION_MANAGER = "0xC36442b4a4522E871399CD717aBDD847Ab11FE88"
 const WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
 
 async function addLiquidityToUniswap() {
+  if (process.env.CONFIRM_LEY_LIQUIDITY !== "I_UNDERSTAND") {
+    throw new Error("Liquidity provisioning requires separate review and explicit confirmation.");
+  }
+  const { chainId } = await ethers.provider.getNetwork();
+  if (chainId !== 1n) {
+    throw new Error("This legacy Uniswap example uses Ethereum Mainnet contracts.");
+  }
   const [deployer] = await ethers.getSigners();
   
-  console.log("🦄 Adding Laikos/WETH liquidity to Uniswap V3...");
+  console.log("🦄 Adding Ley Koin/WETH liquidity to Uniswap V3...");
   console.log("👤 Account:", deployer.address);
 
-  // Your deployed Laikos contract address
-  const LAIKOS_ADDRESS = "0x52851D79078e8C4afAE103A9464f8CF9FcF638dE"; // Update after mainnet deployment
+  const LAIKOS_ADDRESS = "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d";
 
   // Connect to contracts
   const laikosContract = await ethers.getContractAt("IERC20", LAIKOS_ADDRESS);

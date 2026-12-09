@@ -1,5 +1,5 @@
 
-# Wormhole Bridge Integration for Laikos (LEY)
+# Wormhole Bridge Integration for Ley Koin (LEY)
 
 ## 🌉 What is Wormhole?
 

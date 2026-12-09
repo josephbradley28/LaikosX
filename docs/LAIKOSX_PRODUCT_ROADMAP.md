@@ -1,4 +1,4 @@
-# LaikosX and LEY: work completed and next gates
+# LaikosX and Ley Koin: work completed and next gates
 
 This roadmap separates changes made in the project from work that depends on external providers, auditors, legal advice or on-chain operations. A wallet that can display or send an asset does not mean the asset is listed, liquid, bridged, or available to trade everywhere.
 
@@ -11,7 +11,7 @@ This roadmap separates changes made in the project from work that depends on ext
 5. **Trading readiness:** the app keeps a provider-widget integration point for supported swaps and explains that the owner must configure restricted credentials. It does not claim that every asset has a route, or connect the provider widget to the built-in recovery-phrase wallet.
 6. **Live market watch:** the app displays current Binance spot USDT reference prices, 24-hour movement and volume for a selected group of major assets, refreshes once per minute, and saves a user watchlist on-device. A market action can preselect a supported SwapKit output asset. The displayed exchange price is not the actual swap quote.
 
-## LEY coin improvements completed in the project
+## Ley Koin improvements completed in the project
 
 1. **Clear token description:** documentation states that LEY is an ERC-20 token and distinguishes it from the LaikosX app.
 2. **Supply clarity:** documentation records the fixed 8,231,613,070 LEY supply with 18 decimals and explains that the standard contract mints once at deployment. No automatic deflation, staking, dividend, governance vote or asset claim is promised by that contract.

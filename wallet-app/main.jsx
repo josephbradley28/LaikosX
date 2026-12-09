@@ -9,7 +9,7 @@ import { Capacitor } from "@capacitor/core";
 import { Browser } from "@capacitor/browser";
 import { SecureStorage } from "@capnative/capacitor-secure-storage";
 import laikosXMark from "./assets/icon.png";
-import laikosCoin from "./assets/ley-coin.png";
+import leyKoinArtwork from "./assets/ley-coin.png";
 import { ArrowDownLeft, ArrowUpRight, ArrowUpRightFromSquare, Check, ChevronDown, Copy, Download, ExternalLink, Eye, EyeOff, KeyRound, LockKeyhole, RefreshCw, Search, ShieldCheck, Star, WalletCards, Wallet as WalletIcon, X } from "lucide-react";
 import "./style.css";
 
@@ -65,9 +65,11 @@ const CHAINS = {
   },
 };
 
+const LEY_DISPLAY_NAME = "Ley Koin";
+
 const KNOWN_TOKENS = {
-  1: [{ address: "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d", name: "Laikos", symbol: "LEY", decimals: 18, verifiedByProject: true }],
-  11155111: [{ address: "0x899FF3B027580d439A6789D87f673C2820Fe85Ff", name: "Laikos", symbol: "LEY", decimals: 18, verifiedByProject: true }],
+  1: [{ address: "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d", name: LEY_DISPLAY_NAME, symbol: "LEY", decimals: 18, verifiedByProject: true }],
+  11155111: [{ address: "0x899FF3B027580d439A6789D87f673C2820Fe85Ff", name: LEY_DISPLAY_NAME, symbol: "LEY", decimals: 18, verifiedByProject: true }],
 };
 
 const MARKET_ASSETS = [
@@ -812,7 +814,7 @@ function App() {
 
       <section className={`balance-grid${leyToken ? "" : " single-balance"}`}>
         {leyToken && <article className="balance-card primary-balance">
-          <div className="card-top"><img className="token-symbol coin-symbol" src={laikosCoin} alt="Laikos LEY coin"/><span className="token-label">Laikos <b>LEY</b></span><a className="text-link" href={`${chain.explorer}/token/${leyToken.address}`} target="_blank" rel="noreferrer">View token <ExternalLink size={13}/></a></div>
+          <div className="card-top"><img className="token-symbol coin-symbol" src={leyKoinArtwork} alt={LEY_DISPLAY_NAME}/><span className="token-label">{leyToken.name} <b>{leyToken.symbol}</b></span><a className="text-link" href={`${chain.explorer}/token/${leyToken.address}`} target="_blank" rel="noreferrer">View token <ExternalLink size={13}/></a></div>
           <p className="balance-value">{loadingBalance ? <span className="loading-bar"/> : numeric(balance.ley, 3)} <small>LEY</small></p>
           <p className="balance-foot">On {chain.name}{chain.testnet ? " testnet" : ""}</p>
           <div className="card-actions"><button className="button button-dark" onClick={() => openSend({ ...leyToken, balance: balance.ley })}><ArrowUpRight size={16}/> Send LEY</button><button className="button button-light" onClick={() => copy(leyToken.address, "LEY contract address")}><Copy size={15}/> Copy token address</button></div>
@@ -829,7 +831,7 @@ function App() {
       <section className="panel token-panel">
         <div className="panel-heading"><div><p className="eyebrow">ASSETS ON {chain.name.toUpperCase()}</p><h2>Your tokens</h2></div><span className="external-tag">{assets.length} {assets.length === 1 ? "token" : "tokens"}</span></div>
         {isEvmNetwork ? <><p className="panel-copy">Add an EVM token by its contract address on the selected network. A matching name or symbol does not prove that a token is genuine.</p>
-        {assets.length ? <div className="asset-list">{assets.map((asset) => <div className="asset-row" key={asset.address}>{asset.verifiedByProject ? <img className="token-symbol coin-symbol" src={laikosCoin} alt="Laikos LEY coin"/> : <span className="token-symbol ley-symbol">{asset.symbol.slice(0, 1).toUpperCase()}</span>}<div className="asset-name"><b>{asset.symbol}</b><small>{asset.name} · {shortAddress(asset.address)}</small></div><strong>{loadingBalance ? "Loading…" : numeric(balance.tokens[asset.address.toLowerCase()], 5)}</strong><button className="button button-light" onClick={() => openSend({ ...asset, balance: balance.tokens[asset.address.toLowerCase()] || "0" })}>Send</button>{!asset.verifiedByProject && <button className="remove-token" onClick={() => removeToken(asset.address)} aria-label={`Remove ${asset.symbol}`}>Remove</button>}</div>)}</div> : <p className="panel-copy">No tokens are registered for this network yet.</p>}
+        {assets.length ? <div className="asset-list">{assets.map((asset) => <div className="asset-row" key={asset.address}>{asset.verifiedByProject ? <img className="token-symbol coin-symbol" src={leyKoinArtwork} alt={LEY_DISPLAY_NAME}/> : <span className="token-symbol ley-symbol">{asset.symbol.slice(0, 1).toUpperCase()}</span>}<div className="asset-name"><b>{asset.symbol}</b><small>{asset.name} · {shortAddress(asset.address)}</small></div><strong>{loadingBalance ? "Loading…" : numeric(balance.tokens[asset.address.toLowerCase()], 5)}</strong><button className="button button-light" onClick={() => openSend({ ...asset, balance: balance.tokens[asset.address.toLowerCase()] || "0" })}>Send</button>{!asset.verifiedByProject && <button className="remove-token" onClick={() => removeToken(asset.address)} aria-label={`Remove ${asset.symbol}`}>Remove</button>}</div>)}</div> : <p className="panel-copy">No tokens are registered for this network yet.</p>}
         <form className="add-token-form" onSubmit={addToken}><label>Token contract address<input value={tokenAddress} onChange={(e) => setTokenAddress(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck="false"/></label><button className="button button-dark" type="submit" disabled={addingToken || !tokenAddress}>{addingToken ? "Checking contract…" : "Add token"}</button></form></> : <p className="panel-copy">This version shows native {chain.ticker} balances and supports receiving and sending {chain.ticker}. Token assets on {chain.name} are not supported yet.</p>}
       </section>
 

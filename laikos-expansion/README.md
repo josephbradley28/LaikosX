@@ -1,5 +1,7 @@
 
-# Laikos (LEY) Token Expansion Package 🚀
+# Ley Koin (LEY) Token Expansion Package 🚀
+
+This package contains planning material. The [current token facts](../docs/TOKENOMICS.md) list the recorded LEY addresses, and the [deployment guide](../docs/DEPLOYMENT_GUIDE.md) records cross-chain readiness.
 
 Complete infrastructure for scaling Laikos across multiple blockchains, exchanges, and governance platforms.
 
@@ -19,7 +21,7 @@ laikos-expansion/
 ## 🎯 Deployment Roadmap
 
 ### Phase 1: Multi-Chain Native (Q1 2025) ✅
-- ✅ **Ethereum Mainnet:** `0x52851D79078e8C4afAE103A9464f8CF9FcF638dE`
+- ✅ **Ethereum Mainnet:** `0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d`
 - 🚀 **BSC Mainnet:** Ready to deploy
 - 🚀 **Polygon Mainnet:** Ready to deploy
 
@@ -224,7 +226,7 @@ This expansion package is designed for community contribution:
 
 ---
 
-**Laikos (LEY) is ready for global expansion across multiple blockchains!** 🌍
+**Ley Koin (LEY) is ready for global expansion across multiple blockchains!** 🌍
 
 This expansion package provides everything needed to scale from a single-chain token to a multi-chain ecosystem with full DEX integration, exchange listings, and community governance.
 

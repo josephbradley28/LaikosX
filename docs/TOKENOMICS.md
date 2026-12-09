@@ -1,4 +1,4 @@
-# Laikos (LEY): token facts and open decisions
+# Ley Koin (LEY): token facts and open decisions
 
 This document describes what the repository's contracts implement. It separates those facts from ideas that have not been built, deployed, audited, or approved. It does not make a claim about LEY's price or investment value.
 
@@ -6,7 +6,8 @@ This document describes what the repository's contracts implement. It separates 
 
 | Item | Current source-code fact |
 | --- | --- |
-| Name and symbol | Laikos (LEY) |
+| Public display name | Ley Koin |
+| Deployed ERC-20 name and symbol | Laikos (LEY) |
 | Standard | ERC-20 |
 | Decimals | 18 |
 | Initial supply | 8,231,613,070 LEY |
