@@ -1,8 +1,7 @@
 const { ethers, network: hardhatNetwork } = require("hardhat");
+const routes = require("./base-route.json");
 require("dotenv").config();
 
-const MAINNET_CHAIN_ID = 1n;
-const EXISTING_LAIKOS_ADDRESS = "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d";
 const EXPECTED_TOTAL_SUPPLY = ethers.parseUnits("8231613070", 18);
 const TOKEN_ABI = [
   "function decimals() view returns (uint8)",
@@ -11,16 +10,19 @@ const TOKEN_ABI = [
 
 async function main() {
   const { chainId } = await ethers.provider.getNetwork();
-  if (chainId !== MAINNET_CHAIN_ID) {
-    throw new Error("The source adapter must be deployed once on Ethereum Mainnet (chain ID 1).");
+  const rehearsal = chainId === BigInt(routes.testnet.source.chainId);
+  const route = rehearsal ? routes.testnet : routes.mainnet;
+  const approvalFlag = rehearsal ? "ALLOW_TESTNET_DEPLOYMENT" : "ALLOW_MAINNET_DEPLOYMENT";
+  if (chainId !== BigInt(route.source.chainId)) {
+    throw new Error("The source adapter is restricted to Ethereum Mainnet and Ethereum Sepolia.");
   }
-  if (process.env.ALLOW_MAINNET_DEPLOYMENT !== "true") {
-    throw new Error("Mainnet deployment is blocked. Set ALLOW_MAINNET_DEPLOYMENT=true only after review.");
+  if (process.env[approvalFlag] !== "true") {
+    throw new Error(route.source.name + " deployment is blocked. Enable " + approvalFlag + " only after review.");
   }
 
   const tokenAddress = process.env.LAIKOS_TOKEN_ADDRESS;
-  if (!tokenAddress || !ethers.isAddress(tokenAddress) || tokenAddress.toLowerCase() !== EXISTING_LAIKOS_ADDRESS.toLowerCase()) {
-    throw new Error("LAIKOS_TOKEN_ADDRESS must match the existing Ethereum LEY contract address in the README.");
+  if (!tokenAddress || !ethers.isAddress(tokenAddress) || tokenAddress.toLowerCase() !== route.source.token.toLowerCase()) {
+    throw new Error("LAIKOS_TOKEN_ADDRESS must match the recorded LEY contract on " + route.source.name + ".");
   }
   const tokenCode = await ethers.provider.getCode(tokenAddress);
   if (tokenCode === "0x") throw new Error("No contract code exists at LAIKOS_TOKEN_ADDRESS on this network.");
@@ -32,8 +34,16 @@ async function main() {
 
   const endpoint = process.env.OFT_ENDPOINT_ADDRESS;
   const delegate = process.env.OFT_DELEGATE_ADDRESS;
-  if (!endpoint || !ethers.isAddress(endpoint)) throw new Error("Set OFT_ENDPOINT_ADDRESS to the verified Ethereum LayerZero endpoint.");
-  if (!delegate || !ethers.isAddress(delegate)) throw new Error("Set OFT_DELEGATE_ADDRESS to the intended owner/delegate, preferably a reviewed multisig.");
+  if (!endpoint || !ethers.isAddress(endpoint) || endpoint.toLowerCase() !== route.source.endpoint.toLowerCase()) {
+    throw new Error("OFT_ENDPOINT_ADDRESS must match the verified LayerZero endpoint on " + route.source.name + ".");
+  }
+  const endpointContract = new ethers.Contract(endpoint, ["function eid() view returns (uint32)"], ethers.provider);
+  if (await endpointContract.eid() !== BigInt(route.source.eid)) {
+    throw new Error("The LayerZero endpoint reported an unexpected endpoint ID.");
+  }
+  if (!delegate || !ethers.isAddress(delegate) || delegate === ethers.ZeroAddress) {
+    throw new Error("Set OFT_DELEGATE_ADDRESS to the intended owner/delegate, preferably a reviewed multisig.");
+  }
 
   const [deployer] = await ethers.getSigners();
   if (!deployer) throw new Error("No deployer signer is configured.");

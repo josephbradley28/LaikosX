@@ -1,4 +1,5 @@
 const { ethers, network: hardhatNetwork } = require("hardhat");
+const routes = require("./base-route.json");
 require("dotenv").config();
 
 async function main() {
@@ -14,6 +15,22 @@ async function main() {
   }
   if (!delegate || !ethers.isAddress(delegate)) {
     throw new Error("Set OFT_DELEGATE_ADDRESS to the intended owner/delegate, preferably a reviewed multisig.");
+  }
+
+  const baseTarget = Object.entries(routes).find(([, route]) => chainId === BigInt(route.destination.chainId));
+  if (baseTarget) {
+    const [stage, { destination }] = baseTarget;
+    const approvalFlag = stage === "mainnet" ? "ALLOW_MAINNET_DEPLOYMENT" : "ALLOW_TESTNET_DEPLOYMENT";
+    if (process.env[approvalFlag] !== "true") {
+      throw new Error(destination.name + " deployment is blocked. Enable " + approvalFlag + " only after review.");
+    }
+    if (endpoint.toLowerCase() !== destination.endpoint.toLowerCase()) {
+      throw new Error("OFT_ENDPOINT_ADDRESS must match the verified LayerZero endpoint on " + destination.name + ".");
+    }
+    const endpointContract = new ethers.Contract(endpoint, ["function eid() view returns (uint32)"], ethers.provider);
+    if (await endpointContract.eid() !== BigInt(destination.eid)) {
+      throw new Error("The LayerZero endpoint reported an unexpected endpoint ID.");
+    }
   }
 
   const [deployer] = await ethers.getSigners();
