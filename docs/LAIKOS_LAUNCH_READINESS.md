@@ -39,6 +39,8 @@ Run `node scripts/check-base-route.js mainnet` for the same read-only checks on 
 
 The testnet deployment approval should name the authorised deployer, delegates on both chains, fee bounds, and amount of verified test LEY for the round trip. The Sepolia source adapter takes the existing test ERC-20 `0x899FF3B027580d439A6789D87f673C2820Fe85Ff`, the Ethereum Sepolia endpoint above, and the approved test delegate. The Base Sepolia OFT takes `Laikos`, `LEY`, the Base Sepolia endpoint above, and the approved Base Sepolia delegate. Both scripts require `ALLOW_TESTNET_DEPLOYMENT=true` for this rehearsal. Obtain approval for peer configuration and the test transfers, and review message library, DVN and executor settings in both directions before transferring.
 
+Build and verify the adapter with the Solidity settings in `hardhat.config.js`. An unsigned Sepolia constructor simulation on 10 December 2026 exceeded the public RPC's gas ceiling with the default build and completed with the adapter-only optimised build. Re-estimate from the approved test signer before signing and include constructor gas, LayerZero fees, and the Base data fee in the rehearsal record.
+
 Wallets show an Ethereum LEY transfer on Ethereum Mainnet. A Base representation requires its own verified address and a completed bridge transfer. Publish the Base token address after the release gates have passed.
 
 ## Closed Android wallet pilot

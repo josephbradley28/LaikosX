@@ -54,7 +54,15 @@ const networks = Object.fromEntries(
 );
 
 module.exports = {
-  solidity: "0.8.24",
+  solidity: {
+    compilers: [{ version: "0.8.24" }],
+    overrides: {
+      "contracts/LaikosOFTAdapter.sol": {
+        version: "0.8.24",
+        settings: { viaIR: true, optimizer: { enabled: true, runs: 1 } }
+      }
+    }
+  },
   networks,
   etherscan: {
     apiKey: {
