@@ -1,8 +1,10 @@
-# Ley Koin (LEY)
+# Laikos
 
 <p align="center"><img src="wallet-app/assets/ley-coin.png" width="180" alt="Ley Koin artwork"></p>
 
-Ley Koin (LEY) is the public name for the existing fixed-supply Ethereum token. LaikosX is the wallet app.
+Laikos is the cryptocurrency brand. Ley Koin (LEY) is its existing fixed-supply Ethereum token. LaikosX is the upcoming self-custody wallet.
+
+See the [Laikos website](https://laikos-ley-koin.beigehill133.chatgpt.site) for the verified token address and a sample-data LaikosX walkthrough.
 
 The image above is the official Ley Koin artwork. LaikosX uses a matching app mark made by rotating the green plus into an X. These are artwork assets; adding them does not change token metadata, exchange listings, or deployed contracts.
 
@@ -35,7 +37,7 @@ This supports EVM chains that LayerZero currently supports after each is individ
 
 ## Setup
 
-Requirements: Node.js 18 or later and npm.
+Requirements: Node.js 22 and npm.
 
 1. Run `npm ci` from the repository root.
 2. Copy .env.example to .env.
