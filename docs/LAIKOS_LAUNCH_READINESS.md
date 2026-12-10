@@ -19,12 +19,27 @@ Laikos is the brand. Ley Koin (LEY) is the token. LaikosX is the upcoming self-c
 | Stage | Action and evidence |
 | --- | --- |
 | Local | Run `npm test -- --network hardhat`. The in-process route tests use Ethereum EID 30101 and Base EID 30184. They verify assigned ownership, zero initial satellite supply, escrow and mint on the outbound path, burn and release on the return path, and rejection of unauthorised delivery. |
-| Testnet preparation | Reconfirm current Ethereum Sepolia and Base Sepolia endpoints, chain IDs and EIDs from official [LayerZero deployments](https://docs.layerzero.network/v2/deployments/deployed-contracts). Prepare exact source and destination constructor arguments, review delegate roles, and record the source token address and code. |
+| Testnet preparation | Run `node scripts/check-base-route.js testnet`. It reads chain IDs, endpoint code and EIDs, and verifies the existing test token's symbol, decimals, and supply. Reconfirm the recorded addresses against the [LayerZero deployment registry](https://metadata.layerzero-api.com/v1/metadata/deployments). Prepare exact constructor arguments and review delegate roles. |
 | Testnet rehearsal | After transaction approval, exercise both directions on testnet with disposable keys and test tokens. Record allowance, recipient, fees, messages, rounding, replay behaviour, peer rejection, recovery from failed delivery, escrow and satellite balances. |
 | Independent release review | Review adapter uniqueness, code verification, multisig/delegate ownership, the exact peer pair, DVN and executor configuration on both legs, and monitoring and response responsibilities. Audit the fixed-supply invariant, particularly through failed or pending messages. Obtain explicit sign-off on the deployment, peer and test transactions. |
 | Release | Once separately authorised, verify the zero-supply Base representation, use a small approved round trip, confirm operational alerts and publish the verified Base address. Check separately before extending the route to any other chain. |
 
-The local endpoint fixture tests OFT integration within Hardhat. Live endpoint verification, message libraries, replay handling, fees, security settings and timing require the testnet rehearsal.
+The local endpoint fixture tests OFT integration within Hardhat. End-to-end message delivery, replay handling, fees, security settings and timing require the testnet rehearsal.
+
+### Base route configuration
+
+| Network | EVM chain ID | LayerZero EID | Endpoint V2 |
+| --- | --- | --- | --- |
+| Ethereum Mainnet | 1 | 30101 | `0x1a44076050125825900e736c501f859c50fe728c` |
+| Base Mainnet | 8453 | 30184 | `0x1a44076050125825900e736c501f859c50fe728c` |
+| Ethereum Sepolia | 11155111 | 40161 | `0x6edce65403992e310a62460808c4b910d972f10f` |
+| Base Sepolia | 84532 | 40245 | `0x6edce65403992e310a62460808c4b910d972f10f` |
+
+Run `node scripts/check-base-route.js mainnet` for the same read-only checks on the production networks. The preflight uses public RPCs by default and accepts the RPC environment variables in `.env.example`. Both checks use public contract addresses and require neither a wallet nor a signer.
+
+The testnet deployment approval should name the authorised deployer, delegates on both chains, fee bounds, and amount of verified test LEY for the round trip. The Sepolia source adapter takes the existing test ERC-20 `0x899FF3B027580d439A6789D87f673C2820Fe85Ff`, the Ethereum Sepolia endpoint above, and the approved test delegate. The Base Sepolia OFT takes `Laikos`, `LEY`, the Base Sepolia endpoint above, and the approved Base Sepolia delegate. Both scripts require `ALLOW_TESTNET_DEPLOYMENT=true` for this rehearsal. Obtain approval for peer configuration and the test transfers, and review message library, DVN and executor settings in both directions before transferring.
+
+Wallets show an Ethereum LEY transfer on Ethereum Mainnet. A Base representation requires its own verified address and a completed bridge transfer. Publish the Base token address after the release gates have passed.
 
 ## Closed Android wallet pilot
 

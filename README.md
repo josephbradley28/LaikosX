@@ -60,7 +60,7 @@ The standard token deployment script defaults to Sepolia:
 
 npx hardhat run scripts/deploy.js --network sepolia
 
-This helper is restricted to Sepolia. It cannot deploy another copy of LEY on Ethereum Mainnet. The `ALLOW_MAINNET_DEPLOYMENT=true` override applies only to the separate LayerZero adapter deployment script below, which still requires an independent review.
+This helper is restricted to Sepolia. The Ethereum Mainnet adapter and Base Mainnet OFT are deployed separately and require `ALLOW_MAINNET_DEPLOYMENT=true` after independent review and approval.
 
 ## LayerZero rollout
 
@@ -68,7 +68,7 @@ The LayerZero OFT package version is pinned in package.json. Deploy the source a
 
 LAIKOS_TOKEN_ADDRESS=0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d npx hardhat run scripts/deploy-oft-adapter.js --network mainnet
 
-This requires ALLOW_MAINNET_DEPLOYMENT=true, an Ethereum OFT_ENDPOINT_ADDRESS, an OFT_DELEGATE_ADDRESS, and a configured signer. No deployment is performed by editing this repository.
+This requires ALLOW_MAINNET_DEPLOYMENT=true, the verified Ethereum OFT_ENDPOINT_ADDRESS, an OFT_DELEGATE_ADDRESS, and a configured signer. See the [Base route runbook](docs/LAIKOS_LAUNCH_READINESS.md#base-route-configuration) for the read-only preflight and Sepolia rehearsal requirements.
 
 On each supported destination EVM network, configure its RPC, endpoint, and delegate, then deploy its zero-supply token:
 
