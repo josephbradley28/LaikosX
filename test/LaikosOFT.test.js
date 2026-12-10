@@ -34,8 +34,8 @@ async function setupRoute() {
   return { owner, delegate, recipient, sourceEndpoint, baseEndpoint, token, adapter, base };
 }
 
-async function sendPacket(oft, sender, endpoint, dstEid, recipient) {
-  const parameters = [dstEid, peerAddress(recipient), AMOUNT, AMOUNT, "0x", "0x", "0x"];
+async function sendPacket(oft, sender, endpoint, dstEid, recipient, amount = AMOUNT, minimum = amount) {
+  const parameters = [dstEid, peerAddress(recipient), amount, minimum, "0x", "0x", "0x"];
   const { nativeFee, lzTokenFee } = await oft.quoteSend(parameters, false);
   const transaction = await oft.connect(sender).send(parameters, [nativeFee, lzTokenFee], sender.address);
   const receipt = await transaction.wait();
@@ -96,5 +96,29 @@ describe("Ethereum to Base LEY contract flow", function () {
       packet.guid, packet.payload))
       .to.be.revertedWithCustomError(base, "OnlyPeer").withArgs(ETHEREUM_EID, wrongPeer);
     expect(await base.totalSupply()).to.equal(0n);
+  });
+
+  it("keeps unbridgeable precision in the sender's balance and enforces the minimum received", async function () {
+    const { owner, recipient, sourceEndpoint, baseEndpoint, token, adapter, base } = await loadFixture(setupRoute);
+    // LEY has 18 local decimals. The bridge carries 6 shared decimals.
+    const requested = AMOUNT + ethers.parseUnits("0.000000999999", 18);
+    const adapterAddress = await adapter.getAddress();
+    await token.approve(adapterAddress, requested);
+
+    const strictMinimum = [BASE_EID, peerAddress(recipient.address), requested, requested, "0x", "0x", "0x"];
+    await expect(adapter.send(strictMinimum, [0n, 0n], owner.address))
+      .to.be.revertedWithCustomError(adapter, "SlippageExceeded").withArgs(AMOUNT, requested);
+    expect(await token.balanceOf(owner.address)).to.equal(FIXED_SUPPLY);
+    expect(await token.balanceOf(adapterAddress)).to.equal(0n);
+    expect(await token.allowance(owner.address, adapterAddress)).to.equal(requested);
+
+    const packet = await sendPacket(adapter, owner, sourceEndpoint, BASE_EID, recipient.address, requested, AMOUNT);
+    await baseEndpoint.deliver(await base.getAddress(), [
+      ETHEREUM_EID, peerAddress(packet.sender), packet.nonce
+    ], packet.guid, packet.payload);
+    expect(await token.balanceOf(owner.address)).to.equal(FIXED_SUPPLY - AMOUNT);
+    expect(await token.balanceOf(adapterAddress)).to.equal(AMOUNT);
+    expect(await base.balanceOf(recipient.address)).to.equal(AMOUNT);
+    expect(await base.totalSupply()).to.equal(AMOUNT);
   });
 });
