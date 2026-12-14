@@ -98,6 +98,28 @@ describe("Ethereum to Base LEY contract flow", function () {
     expect(await base.totalSupply()).to.equal(0n);
   });
 
+  it("preserves escrow when delivery fails and credits the recipient after the peer is corrected", async function () {
+    const { owner, delegate, recipient, sourceEndpoint, baseEndpoint, token, adapter, base } = await loadFixture(setupRoute);
+    const adapterAddress = await adapter.getAddress();
+    const baseAddress = await base.getAddress();
+    await base.connect(delegate).setPeer(ETHEREUM_EID, peerAddress(delegate.address));
+    await token.approve(adapterAddress, AMOUNT);
+
+    const packet = await sendPacket(adapter, owner, sourceEndpoint, BASE_EID, recipient.address);
+    const origin = [ETHEREUM_EID, peerAddress(packet.sender), packet.nonce];
+    await expect(baseEndpoint.deliver(baseAddress, origin, packet.guid, packet.payload))
+      .to.be.revertedWithCustomError(base, "OnlyPeer").withArgs(ETHEREUM_EID, peerAddress(adapterAddress));
+    expect(await token.balanceOf(adapterAddress)).to.equal(AMOUNT);
+    expect(await base.totalSupply()).to.equal(0n);
+
+    await base.connect(delegate).setPeer(ETHEREUM_EID, peerAddress(adapterAddress));
+    await baseEndpoint.deliver(baseAddress, origin, packet.guid, packet.payload);
+    expect(await token.balanceOf(owner.address)).to.equal(FIXED_SUPPLY - AMOUNT);
+    expect(await token.balanceOf(adapterAddress)).to.equal(AMOUNT);
+    expect(await base.balanceOf(recipient.address)).to.equal(AMOUNT);
+    expect(await base.totalSupply()).to.equal(AMOUNT);
+  });
+
   it("keeps unbridgeable precision in the sender's balance and enforces the minimum received", async function () {
     const { owner, recipient, sourceEndpoint, baseEndpoint, token, adapter, base } = await loadFixture(setupRoute);
     // LEY has 18 local decimals. The bridge carries 6 shared decimals.
