@@ -43,6 +43,16 @@ Build and verify the adapter with the Solidity settings in `hardhat.config.js`. 
 
 Wallets show an Ethereum LEY transfer on Ethereum Mainnet. A Base representation requires its own verified address and a completed bridge transfer. Publish the Base token address after the release gates have passed.
 
+### Fund the Base Sepolia rehearsal
+
+Use a dedicated test account. Start with 0.001 test ETH on each Sepolia network and adjust after checking the deploy and bridge fee estimates for that signer. Check existing balances and any pending faucet request before requesting more. [Base funding options](https://docs.base.org/get-started/get-funds)
+
+If there is enough test ETH on Ethereum Sepolia, use the standard bridge to fund the same account on Base Sepolia:
+
+1. Open Superbridge. In the globe menu, turn on **Enable testnets** and look for the **Testnet** label above the form. [Bridge links in the Base documentation](https://docs.base.org/base-chain/network-information/ecosystem-bridges)
+2. Select **ETH on Sepolia** as the source and **ETH on Base Sepolia** as the destination. Review the amount and destination account. MetaMask's mobile browser can keep the site and wallet confirmation in the same app.
+3. Confirm the deposit in the wallet only when the sending network is **Sepolia** (chain ID `11155111`). Save the transaction hash and check for a successful source receipt and credited test ETH on **Base Sepolia** (chain ID `84532`) before proceeding with the rehearsal.
+
 ## Closed Android wallet pilot
 
 Use disposable test accounts and testnet funds. Reserve the first build for invited testers.
