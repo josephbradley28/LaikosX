@@ -47,6 +47,8 @@ Wallets show an Ethereum LEY transfer on Ethereum Mainnet. A Base representation
 
 Use a dedicated test account. Start with 0.001 test ETH on each Sepolia network and adjust after checking the deploy and bridge fee estimates for that signer. Check existing balances and any pending faucet request before requesting more. [Base funding options](https://docs.base.org/get-started/get-funds)
 
+Run `node scripts/check-base-route.js testnet 0xYourPublicAddress`, replacing `0xYourPublicAddress` with the test account's public address. The preflight reports ETH on both testnets and LEY on Ethereum Sepolia. Compare those balances with the estimated rehearsal costs before signing.
+
 If there is enough test ETH on Ethereum Sepolia, use the standard bridge to fund the same account on Base Sepolia:
 
 1. Open Superbridge. In the globe menu, turn on **Enable testnets** and look for the **Testnet** label above the form. [Bridge links in the Base documentation](https://docs.base.org/base-chain/network-information/ecosystem-bridges)
