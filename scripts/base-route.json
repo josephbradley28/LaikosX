@@ -1,0 +1,40 @@
+{
+  "mainnet": {
+    "source": {
+      "name": "Ethereum Mainnet",
+      "chainId": 1,
+      "eid": 30101,
+      "endpoint": "0x1a44076050125825900e736c501f859c50fe728c",
+      "token": "0x30c2c0F9C08fe8c494A96dcA38e676Eb35e1F63d",
+      "rpcEnv": "MAINNET_RPC_URL",
+      "publicRpc": "https://ethereum-rpc.publicnode.com"
+    },
+    "destination": {
+      "name": "Base Mainnet",
+      "chainId": 8453,
+      "eid": 30184,
+      "endpoint": "0x1a44076050125825900e736c501f859c50fe728c",
+      "rpcEnv": "BASE_RPC_URL",
+      "publicRpc": "https://mainnet.base.org"
+    }
+  },
+  "testnet": {
+    "source": {
+      "name": "Ethereum Sepolia",
+      "chainId": 11155111,
+      "eid": 40161,
+      "endpoint": "0x6edce65403992e310a62460808c4b910d972f10f",
+      "token": "0x899FF3B027580d439A6789D87f673C2820Fe85Ff",
+      "rpcEnv": "SEPOLIA_RPC_URL",
+      "publicRpc": "https://ethereum-sepolia-rpc.publicnode.com"
+    },
+    "destination": {
+      "name": "Base Sepolia",
+      "chainId": 84532,
+      "eid": 40245,
+      "endpoint": "0x6edce65403992e310a62460808c4b910d972f10f",
+      "rpcEnv": "BASE_SEPOLIA_RPC_URL",
+      "publicRpc": "https://sepolia.base.org"
+    }
+  }
+}

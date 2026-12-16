@@ -1,0 +1,37 @@
+name: Local release checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            wallet-app/package-lock.json
+      - name: Install contract dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Test contracts in the local Hardhat network
+        run: npm test -- --network hardhat
+      - name: Install wallet dependencies
+        working-directory: wallet-app
+        run: npm ci --no-audit --no-fund
+      - name: Build the wallet
+        working-directory: wallet-app
+        run: npm run build
+      - name: Check contract dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+      - name: Check wallet dependency advisories
+        working-directory: wallet-app
+        run: npm audit --omit=dev --audit-level=high
