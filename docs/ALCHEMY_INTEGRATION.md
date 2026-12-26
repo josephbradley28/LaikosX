@@ -42,3 +42,18 @@ Run the offline regression tests without providing a real credential:
 ```sh
 node --test scripts/tests/alchemy-key-check.test.cjs wallet-app/tests/private-rpc-guard.test.mjs
 ```
+
+For a production-build integration replay, install the pinned wallet dependencies
+and run the isolated build fixture from the repository root:
+
+```sh
+npm ci --prefix wallet-app --ignore-scripts --no-audit --no-fund
+node --test wallet-app/tests/private-rpc-build.test.mjs
+```
+
+The fixture uses only synthetic values and does not call a provider or load the
+wallet's real environment files. It checks that an unrelated public setting is
+present in the generated bundle while a private binding is absent, rejects
+key-bearing public values before output is created, and checks dotenv expansion.
+The conservative guard can reject incidental strings that match the credential
+pattern; do not interpret a successful build as a general secret scan.
